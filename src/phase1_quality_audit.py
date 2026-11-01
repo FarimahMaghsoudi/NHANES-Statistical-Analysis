@@ -61,3 +61,21 @@ print(adults.loc[mask, 'Smoking_Status'].value_counts().to_string())
 print('\nDIABETES CATEGORIES')
 print(adults.loc[mask, 'Diabetes_Status'].value_counts().to_string())
 print('\nBORDERLINE DIABETES AMONG ALL ADULTS:', int(adults.DIQ010.eq(3).sum()))
+
+# Check the number of participants common to all five files.
+common = data['DEMO'][['SEQN', 'RIDAGEYR']].copy()
+
+for name in ('BMX', 'SMQ', 'DIQ', 'BPXO'):
+    common = common.merge(
+        data[name][['SEQN']],
+        on='SEQN',
+        how='inner',
+        validate='one_to_one'
+    )
+
+print('\nINNER JOIN VALIDATION')
+print(f'Participants in all five files: {len(common):,}')
+print(
+    f'Adults aged 20+ in all five files: '
+    f'{(common["RIDAGEYR"] >= 20).sum():,}'
+)
