@@ -80,6 +80,30 @@ print('\nQuantitative summary (unweighted):\n', descriptives.round(2).to_string(
 print('\nCategorical frequency table (unweighted):')
 print(pd.DataFrame(frequencies).round(2).to_string(index=False))
 print('\nMean SBP by diabetes (unweighted):\n', groups.round(2))
+
+# Descriptive statistics of SBP by smoking status
+smoking_summary = (
+    sample.groupby("Smoking_Status")["SBP_mean"]
+    .agg(
+        N="count",
+        Mean="mean",
+        Median="median",
+        SD="std"
+    )
+    .reindex(["Never", "Former", "Current"])
+)
+
+# Save the results as a CSV file
+smoking_summary.to_csv(
+    OUTPUT / "phase1_sbp_by_smoking.csv",
+    float_format="%.4f"
+)
+
+print(
+    "\nSBP by smoking status (unweighted):\n",
+    smoking_summary.round(2).to_string()
+)
+
 print(f'\nMEC-weighted mean SBP in the complete-case sample: {weighted_sbp:.2f} mmHg')
 print('Caution: weighted mean above is a descriptive point estimate only; inference needs survey design.')
 print('Saved aggregate tables under outputs/.')
