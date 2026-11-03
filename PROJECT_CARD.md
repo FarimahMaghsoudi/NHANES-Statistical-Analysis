@@ -1,6 +1,6 @@
 # PROJECT_CARD — Route A: NHANES 2021–2023
 
-**Status:** Draft for topic registration; subject to student and course-team approval.
+**Status:** Phase 1 analysis completed; documentation under final review. Topic approval status to be confirmed.
 
 ## 1. Dataset and selected files
 - **Path:** A — CDC/NCHS National Health and Nutrition Examination Survey (NHANES), August 2021–August 2023.
@@ -22,13 +22,16 @@ Among U.S. adults aged 20 years and older, how are age, BMI, and cigarette-smoki
 | Variable | File / candidate code | Scale | Role |
 |---|---|---|---|
 | Systolic blood pressure (mmHg) | BPXO_L / `BPXOSY1`, `BPXOSY2`, `BPXOSY3` | Quantitative continuous | Outcome |
-| Age (years) | DEMO_L / `RIDAGEYR` | Quantitative | Main explanatory |
+| Age (years) | DEMO_L / `RIDAGEYR` | Quantitative discrete (integer years; ages 80+ top-coded as 80) | Main explanatory |
 | Body mass index (kg/m²) | BMX_L / `BMXBMI` | Quantitative continuous | Main explanatory |
 | Smoking status | SMQ_L / `SMQ020`, `SMQ040` | Nominal, proposed three groups: never/former/current | Main explanatory |
 | Diagnosed diabetes status | DIQ_L / `DIQ010` | Binary, yes/no after handling other response codes | Additional explanatory |
 | Sex | DEMO_L / `RIAGENDR` | Nominal, binary coding in release | Adjustment variable |
 
-**Provisional operational rule:** Use the mean of available valid systolic BP readings, with the exact inclusion/cleaning rule documented before analysis. Validate smoking and diabetes response codes against the CDC codebooks; do not treat questionnaire skips as ordinary missing values.
+
+**Operational definition of SBP:** The participant-level systolic blood pressure variable (`SBP_mean`) is calculated as the arithmetic mean of available valid readings from `BPXOSY1`, `BPXOSY2`, and `BPXOSY3`. Each participant contributes one SBP value, regardless of the number of valid readings. In the final analytical sample of 5,588 participants, 5 had one valid reading, 15 had two valid readings, and 5,568 had three valid readings. The analytical sample is restricted to participants satisfying the documented eligibility and complete-case criteria.
+
+Smoking and diabetes questionnaire response codes must be interpreted according to their CDC codebooks; questionnaire skips should not automatically be treated as ordinary missing values.
 
 ## 6. Question type
 Primarily **associational**, with descriptive comparisons across smoking and diabetes groups and a multivariable linear regression in later phases. Not an intervention or causal-effect study.
@@ -50,7 +53,10 @@ These are testable hypotheses, not assumed findings. Exact null and alternative 
 ## 9. Survey design and early data feasibility
 - Candidate design variables in DEMO_L: `WTMEC2YR`, `SDMVSTRA`, `SDMVPSU`; determine the correct analytic use following **2021–2023-specific CDC guidance**.
 - The five uploaded files were verified as readable: DEMO_L (11,933 records), BMX_L (8,860), BPXO_L (7,801), SMQ_L (9,015), DIQ_L (11,744). These are file sizes, **not** the final analytic sample.
-- Final merged counts, missingness and validity exclusions must be generated reproducibly and reported in Phase 1.
+
+- Phase 1 analysis identified 7,809 adults aged 20 years and older. After applying the predefined eligibility criteria, excluding missing or unsuitable values in the main analytical variables, and checking survey design requirements, the final complete-case analytical sample contained 5,588 participants.
+- The sequential exclusion counts, missing-data assessment, and data validity checks are documented in `reports/phase1_draft.md` and reproduced by `src/phase1_quality_audit.py`.
+
 
 ## 10. Research scope
 Keep SBP as the **single primary outcome**. Diabetes is an additional explanatory variable—not a second modeled outcome. Distinguish crude associations from adjusted associations and from causal claims.
