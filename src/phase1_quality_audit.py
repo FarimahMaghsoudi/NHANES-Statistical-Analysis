@@ -24,6 +24,50 @@ for name in ('BMX', 'SMQ', 'DIQ', 'BPXO'):
 # One or more nonmissing oscillometric systolic readings form the provisional SBP.
 sbp_cols = ['BPXOSY1', 'BPXOSY2', 'BPXOSY3']
 adults['SBP_mean'] = adults[sbp_cols].mean(axis=1, skipna=True)
+# Check for invalid BMI values
+print('\nBMI VALIDITY CHECK')
+
+invalid_bmi = adults['BMXBMI'].notna() & (adults['BMXBMI'] <= 0)
+
+print(f'Nonpositive BMI values: {invalid_bmi.sum():,}')
+# Check for invalid systolic blood pressure readings
+print('\nSYSTOLIC BLOOD PRESSURE VALIDITY CHECK')
+
+invalid_sbp = adults[sbp_cols].notna() & adults[sbp_cols].le(0)
+
+print(
+    f'Nonpositive SBP readings: '
+    f'{int(invalid_sbp.sum().sum()):,}'
+)
+
+print(
+    f'Participants with nonpositive SBP readings: '
+    f'{int(invalid_sbp.any(axis=1).sum()):,}'
+)
+# Check consistency between systolic and diastolic BP
+print('\nSYSTOLIC-DIASTOLIC CONSISTENCY CHECK')
+
+diastolic_cols = ['BPXODI1', 'BPXODI2', 'BPXODI3']
+
+invalid_pairs = pd.DataFrame({
+    f'Reading {i}':
+        adults[sbp].notna()
+        & adults[dbp].notna()
+        & (adults[sbp] <= adults[dbp])
+    for i, (sbp, dbp) in enumerate(
+        zip(sbp_cols, diastolic_cols), start=1
+    )
+})
+
+print(
+    f'Inconsistent BP pairs: '
+    f'{int(invalid_pairs.sum().sum()):,}'
+)
+
+print(
+    f'Participants with inconsistent BP pairs: '
+    f'{int(invalid_pairs.any(axis=1).sum()):,}'
+)
 adults['Smoking_Status'] = np.select(
     [adults.SMQ020.eq(2),
      adults.SMQ020.eq(1) & adults.SMQ040.eq(3),
