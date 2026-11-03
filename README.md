@@ -71,7 +71,19 @@ Then open a terminal in the repository root directory and run:
 python src/phase1_quality_audit.py
 ```
 
-This script checks file sizes, duplicate participant identifiers, missing values, and the sequential selection of the analytical sample.
+
+This script performs a data quality audit, including:
+
+- Checking record counts and duplicate participant identifiers across the five NHANES files.
+- Identifying missing or unknown values in the main analytical variables.
+- Checking nonpositive BMI and systolic blood pressure values.
+- Checking consistency between corresponding systolic and diastolic blood pressure readings.
+- Tracking the number of participants excluded at each stage of analytical sample selection.
+- Reporting the number of valid systolic blood pressure readings per participant.
+- Comparing the age and sex composition of included and excluded adults.
+
+These checks help document data quality, sample selection, and potential limitations of the complete-case analysis.
+
 
 ### 2. Descriptive Statistics
 
@@ -79,9 +91,17 @@ This script checks file sizes, duplicate participant identifiers, missing values
 python src/phase1_descriptive_statistics.py
 ```
 
-This script calculates descriptive statistics, categorical frequency tables, comparisons by diabetes status, and the weighted mean of systolic blood pressure.
 
-Aggregate results are saved in the `outputs/` directory.
+This script calculates:
+
+- Descriptive statistics for age, BMI, and systolic blood pressure, including measures of central tendency and dispersion.
+- Frequency tables for categorical variables.
+- Descriptive comparisons of systolic blood pressure by diabetes status.
+- Descriptive comparisons of systolic blood pressure across three smoking groups: Never, Former, and Current.
+- Unweighted and survey-weighted mean systolic blood pressure estimates.
+
+Aggregate results are saved in the `outputs/` directory, including `phase1_sbp_by_smoking.csv`, which contains the sample size, mean, median, and standard deviation of systolic blood pressure for each smoking group.
+
 
 ### 3. Data Visualization
 
@@ -89,12 +109,17 @@ Aggregate results are saved in the `outputs/` directory.
 python src/phase1_visualizations.py
 ```
 
-This script generates four statistical figures:
+
+This script generates six statistical figures:
 
 1. Systolic blood pressure distribution
 2. BMI distribution
 3. Age versus systolic blood pressure
 4. Systolic blood pressure by diabetes status
+5. BMI versus systolic blood pressure
+6. Systolic blood pressure by smoking status
+
+All figures are unweighted and intended for descriptive analysis only.
 
 Figures are saved in the `figures/` directory.
 
