@@ -96,6 +96,51 @@ ax.set_ylabel("Mean systolic blood pressure (mmHg)")
 ax.set_title("Systolic blood pressure by diabetes status (unweighted)")
 save("fig4_sbp_by_diabetes_boxplot.png")
 
+# Figure 5 — BMI and systolic blood pressure
+plt.figure(figsize=(8, 5))
+
+plt.scatter(
+    sample["BMXBMI"],
+    sample["SBP_mean"],
+    s=9,
+    alpha=0.15,
+    rasterized=True
+)
+
+plt.xlabel("Body mass index (kg/m²)")
+plt.ylabel("Mean systolic blood pressure (mmHg)")
+plt.title("BMI and systolic blood pressure (unweighted)")
+
+save("fig5_bmi_sbp_scatter.png")
+
+
+# Figure 6 — Systolic blood pressure by smoking status
+
+smoking_order = ["Never", "Former", "Current"]
+smoking_groups = [
+    sample.loc[
+        sample["Smoking_Status"] == status,
+        "SBP_mean"
+    ].dropna()
+    for status in smoking_order
+]
+
+plt.figure(figsize=(8, 5))
+
+plt.boxplot(
+    smoking_groups,
+    tick_labels=["Never", "Former", "Current"],
+    showfliers=True,
+    flierprops={"markersize": 2, "alpha": 0.3}
+)
+
+plt.xlabel("Smoking status")
+plt.ylabel("Mean systolic blood pressure (mmHg)")
+plt.title("Systolic blood pressure by smoking status (unweighted)")
+
+save("fig6_sbp_by_smoking_boxplot.png")
+
+
 print(f"Complete-case sample size: {len(sample):,}")
 print(f"SBP mean: {sample['SBP_mean'].mean():.2f} mmHg")
 print(f"BMI mean: {sample['BMXBMI'].mean():.2f} kg/m²")
