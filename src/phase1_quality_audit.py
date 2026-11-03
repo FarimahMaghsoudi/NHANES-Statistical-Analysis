@@ -98,6 +98,27 @@ design_ok = adults.WTMEC2YR.gt(0) & adults.SDMVSTRA.notna() & adults.SDMVPSU.not
 old = int(mask.sum())
 mask &= design_ok
 print(f'After positive MEC weights and design variables: {int(mask.sum()):,} (removed {old-int(mask.sum()):,})')
+
+# Compare included and excluded adults
+selection_comparison = pd.DataFrame({
+    "Group": np.where(mask, "Included", "Excluded"),
+    "Age": adults["RIDAGEYR"],
+    "Female": adults["RIAGENDR"].eq(2).astype(float)
+})
+
+selection_summary = (
+    selection_comparison
+    .groupby("Group")
+    .agg(
+        N=("Age", "count"),
+        Mean_Age=("Age", "mean"),
+        Female_Percent=("Female", lambda x: x.mean() * 100)
+    )
+)
+
+print("\nINCLUDED VS EXCLUDED ADULTS (UNWEIGHTED)")
+print(selection_summary.round(2).to_string())
+
 print('\nMEASUREMENT COUNTS IN COMPLETE CASES')
 print(adults.loc[mask, sbp_cols].notna().sum(axis=1).value_counts().sort_index().to_string())
 print('\nSMOKING CATEGORIES')
