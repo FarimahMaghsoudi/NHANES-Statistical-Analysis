@@ -184,3 +184,21 @@ print(
     "Difference (percentage points) =",
     round(difference * 100, 2)
 )
+
+# Phase 2 - Section 4: Event Independence
+
+# Expected joint probability if A and B were independent
+expected_joint = p_A * p_B
+
+# Difference between observed and expected probabilities
+independence_gap = p_AB - expected_joint
+
+print("\nEVENT INDEPENDENCE")
+
+print("Observed P(A and B) =", round(p_AB, 4))
+print("P(A) * P(B) =", round(expected_joint, 4))
+
+print(
+    "Difference (percentage points) =",
+    round(independence_gap * 100, 2)
+)
