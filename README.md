@@ -35,12 +35,15 @@ NHANES-Statistical-Analysis/
 ├── src/
 │   ├── phase1_quality_audit.py
 │   ├── phase1_descriptive_statistics.py
-│   └── phase1_visualizations.py
+│   ├── phase1_visualizations.py
+│   └── phase2_probability.py
 ├── outputs/
 ├── figures/
 ├── reports/
-│   └── phase1_draft.md
+│   ├── phase1_draft.md
+│   └── NHANES_Phase1_Report.pdf
 ├── PROJECT_CARD.md
+├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
@@ -56,7 +59,7 @@ NHANES-Statistical-Analysis/
 Install the required Python packages using:
 
 ```bash
-python -m pip install pandas numpy pyreadstat matplotlib
+python -m pip install -r requirements.txt
 ```
 
 ## Running Phase 1
@@ -71,7 +74,6 @@ Then open a terminal in the repository root directory and run:
 python src/phase1_quality_audit.py
 ```
 
-
 This script performs a data quality audit, including:
 
 - Checking record counts and duplicate participant identifiers across the five NHANES files.
@@ -84,13 +86,11 @@ This script performs a data quality audit, including:
 
 These checks help document data quality, sample selection, and potential limitations of the complete-case analysis.
 
-
 ### 2. Descriptive Statistics
 
 ```bash
 python src/phase1_descriptive_statistics.py
 ```
-
 
 This script calculates:
 
@@ -102,13 +102,11 @@ This script calculates:
 
 Aggregate results are saved in the `outputs/` directory, including `phase1_sbp_by_smoking.csv`, which contains the sample size, mean, median, and standard deviation of systolic blood pressure for each smoking group.
 
-
 ### 3. Data Visualization
 
 ```bash
 python src/phase1_visualizations.py
 ```
-
 
 This script generates six statistical figures:
 
@@ -123,6 +121,43 @@ All figures are unweighted and intended for descriptive analysis only.
 
 Figures are saved in the `figures/` directory.
 
+## Running Phase 2
+
+Phase 2 focuses on probability concepts and probability distributions using the analytical sample from Phase 1.
+
+Run the probability analysis script from the repository root:
+
+```bash
+python src/phase2_probability.py
+```
+
+### 1. Event Definitions
+
+The following events are defined:
+
+- **Event A (`High_SBP`):** Mean systolic blood pressure (`SBP_mean`) is at least 130 mmHg.
+- **Event B (`Has_Diabetes`):** The participant reports clinician-diagnosed diabetes (`Diabetes_Status = Yes`).
+
+The threshold of 130 mmHg is used for the probability analysis and is not intended as a standalone clinical diagnosis of hypertension.
+
+The quantitative random variable `SBP_mean` represents the systolic blood pressure of a randomly selected participant from the analytical sample.
+
+### 2. Marginal and Joint Probabilities
+
+The script calculates:
+
+- The empirical probability of high systolic blood pressure, P(A).
+- The empirical probability of diagnosed diabetes, P(B).
+- The joint probability of both events, P(A and B).
+
+Boolean variables are used to identify participants satisfying each event.
+
+A contingency table is created using `pd.crosstab()` to show the number of participants in each combination of diabetes and high SBP status.
+
+These probabilities are calculated without survey weights and describe the analytical sample rather than directly estimating population probabilities.
+
+Additional probability analyses and NHANES-specific comparisons will be added as Phase 2 progresses.
+
 ## Analytical Sample
 
 The initial demographic dataset contains 11,933 participants.
@@ -130,6 +165,8 @@ The initial demographic dataset contains 11,933 participants.
 Among them, 7,809 participants are aged 20 years or older.
 
 After applying the specified eligibility criteria and excluding records with missing or unsuitable values for the main variables, the complete-case analytical sample contains 5,588 participants.
+
+The Phase 2 script applies the same eligibility criteria to reconstruct the analytical sample from the original NHANES files.
 
 ## Statistical Considerations
 
@@ -144,5 +181,7 @@ This project is observational. Reported associations should not be interpreted a
 All scripts are intended to be executed from the repository root directory.
 
 Raw data are excluded from version control using `.gitignore`.
+
+The Phase 2 script reads the original XPT files and reconstructs the analytical sample using the same selection criteria as Phase 1.
 
 The analysis reports, figures, and aggregate statistical outputs document the results of each project phase.
