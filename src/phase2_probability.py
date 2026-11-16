@@ -162,3 +162,25 @@ table = pd.crosstab(
     sample["High_SBP"]
 )
 print(table)
+
+# Phase 2 - Section 3: Conditional Probabilities
+
+# P(A|B): High SBP among participants with diabetes
+p_A_given_B = (A & B).sum() / B.sum()
+
+# P(A|not B): High SBP among participants without diabetes
+p_A_given_not_B = (A & ~B).sum() / (~B).sum()
+
+# Difference between the two probabilities
+difference = p_A_given_B - p_A_given_not_B
+
+# Print the results
+print("\nCONDITIONAL PROBABILITIES")
+
+print("P(A|B) =", round(p_A_given_B, 4))
+print("P(A|not B) =", round(p_A_given_not_B, 4))
+
+print(
+    "Difference (percentage points) =",
+    round(difference * 100, 2)
+)
