@@ -195,3 +195,8 @@ The script calculates two empirical conditional probabilities:
 The two probabilities are compared to describe differences in the occurrence of high systolic blood pressure between diabetes groups.
 
 These calculations are unweighted and descriptive. They do not account for potential confounding variables or establish a causal relationship.
+### 4. Event Independence
+
+The independence of high systolic blood pressure and diagnosed diabetes was explored by comparing the observed joint probability, P(A and B), with the product of the marginal probabilities, P(A) × P(B).
+
+This is a descriptive examination of empirical independence. No formal hypothesis test was performed.
