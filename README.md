@@ -185,3 +185,13 @@ Raw data are excluded from version control using `.gitignore`.
 The Phase 2 script reads the original XPT files and reconstructs the analytical sample using the same selection criteria as Phase 1.
 
 The analysis reports, figures, and aggregate statistical outputs document the results of each project phase.
+### 3. Conditional Probabilities
+
+The script calculates two empirical conditional probabilities:
+
+- The probability of high systolic blood pressure among participants with diagnosed diabetes.
+- The probability of high systolic blood pressure among participants without diagnosed diabetes.
+
+The two probabilities are compared to describe differences in the occurrence of high systolic blood pressure between diabetes groups.
+
+These calculations are unweighted and descriptive. They do not account for potential confounding variables or establish a causal relationship.
