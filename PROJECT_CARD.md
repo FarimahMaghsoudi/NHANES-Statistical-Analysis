@@ -60,3 +60,28 @@ These are testable hypotheses, not assumed findings. Exact null and alternative 
 
 ## 10. Research scope
 Keep SBP as the **single primary outcome**. Diabetes is an additional explanatory variable—not a second modeled outcome. Distinguish crude associations from adjusted associations and from causal claims.
+
+## 11. Phase 2: Probability and Probability Distributions
+
+### 11.1. Events and Random Variables
+
+For the probability analysis in Phase 2, two binary events are defined:
+
+- **Event A (High_SBP):** A participant has a mean systolic blood pressure (`SBP_mean`) of at least 130 mmHg.
+- **Event B (Has_Diabetes):** A participant reports clinician-diagnosed diabetes (`Diabetes_Status = Yes`).
+
+The primary quantitative random variable is `SBP_mean`, representing the systolic blood pressure of a randomly selected participant from the analytical sample.
+
+The threshold of 130 mmHg is used as an operational definition for the probability analysis and does not represent a standalone clinical diagnosis of hypertension.
+
+### 11.2. Statistical Analysis Scope
+
+Phase 2 focuses on empirical probabilities and probability distributions related to the main research question.
+
+The analysis includes marginal, joint, and conditional probabilities, the examination of event independence, and selected discrete and continuous probability distributions.
+
+Age and smoking status may be used for subgroup comparisons. BMI and SBP will be considered as quantitative variables when examining covariance.
+
+Initial empirical probabilities are calculated using the unweighted analytical sample. Survey-weighted probabilities will be examined separately to illustrate the effect of NHANES sampling weights.
+
+The probability analysis is descriptive and exploratory. Formal hypothesis testing and regression analysis are reserved for later phases.
