@@ -348,3 +348,126 @@ plt.savefig(
 )
 
 plt.show()
+
+# Phase 2 - Section 8: Normal Distribution of SBP
+
+# Select the continuous variable
+sbp = sample["SBP_mean"]
+
+# Calculate descriptive statistics
+sbp_mean = sbp.mean()
+sbp_median = sbp.median()
+sbp_sd = sbp.std(ddof=1)
+sbp_skew = sbp.skew()
+
+print("\nNORMAL DISTRIBUTION OF SBP")
+
+print("Mean:", round(sbp_mean, 2))
+print("Median:", round(sbp_median, 2))
+print("Standard deviation:", round(sbp_sd, 2))
+print("Skewness:", round(sbp_skew, 3))
+
+# Create x-values for the normal curve
+x_values = np.linspace(sbp.min(), sbp.max(), 300)
+
+# Calculate the normal probability density
+normal_density = (
+    1 / (sbp_sd * np.sqrt(2 * np.pi))
+    * np.exp(-0.5 * ((x_values - sbp_mean) / sbp_sd) ** 2)
+)
+
+# Plot the observed distribution
+plt.figure(figsize=(9, 5))
+
+plt.hist(
+    sbp,
+    bins=35,
+    density=True,
+    edgecolor="white",
+    alpha=0.7,
+    label="Observed SBP"
+)
+
+# Add the theoretical normal curve
+plt.plot(
+    x_values,
+    normal_density,
+    label="Normal approximation"
+)
+
+plt.xlabel("Mean systolic blood pressure (mmHg)")
+plt.ylabel("Probability density")
+plt.title("SBP Distribution vs. Normal Approximation")
+plt.legend()
+plt.tight_layout()
+
+# Save the figure
+plt.savefig(
+    ROOT / "figures" / "phase2_sbp_normal_comparison.png",
+    dpi=150
+)
+
+plt.show()
+
+# Phase 2 - Section 9: Expectation, Variance and Outliers
+
+# Empirical expectation and variance of SBP
+sbp_expectation = sbp.mean()
+sbp_variance = sbp.var(ddof=0)
+
+# Sample variance for comparison
+sbp_sample_variance = sbp.var(ddof=1)
+
+print("\nEXPECTATION AND VARIANCE OF SBP")
+
+print("Empirical expectation:", round(sbp_expectation, 2))
+print("Empirical variance:", round(sbp_variance, 2))
+print("Sample variance:", round(sbp_sample_variance, 2))
+
+# Calculate quartiles and IQR
+q1 = sbp.quantile(0.25)
+q3 = sbp.quantile(0.75)
+
+iqr = q3 - q1
+
+# Define outlier limits
+lower_limit = q1 - 1.5 * iqr
+upper_limit = q3 + 1.5 * iqr
+
+# Identify possible outliers
+low_outliers = (sbp < lower_limit).sum()
+high_outliers = (sbp > upper_limit).sum()
+
+total_outliers = low_outliers + high_outliers
+
+print("\nSBP OUTLIER ANALYSIS")
+
+print("Q1:", round(q1, 2))
+print("Q3:", round(q3, 2))
+print("IQR:", round(iqr, 2))
+
+print("Lower limit:", round(lower_limit, 2))
+print("Upper limit:", round(upper_limit, 2))
+
+print("Low outliers:", low_outliers)
+print("High outliers:", high_outliers)
+print("Total outliers:", total_outliers)
+
+print("Minimum SBP:", round(sbp.min(), 2))
+print("Maximum SBP:", round(sbp.max(), 2))
+
+# Create a boxplot
+plt.figure(figsize=(8, 5))
+
+plt.boxplot(sbp)
+
+plt.ylabel("Mean systolic blood pressure (mmHg)")
+plt.title("SBP Distribution and Potential Outliers")
+plt.tight_layout()
+
+plt.savefig(
+    ROOT / "figures" / "phase2_sbp_boxplot.png",
+    dpi=150
+)
+
+plt.show()

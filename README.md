@@ -220,3 +220,19 @@ The number of participants satisfying the high SBP event was counted in each com
 A comparison figure is saved as `figures/phase2_binomial_comparison.png`.
 
 This comparison is descriptive. The assumptions of independent trials and constant success probability may not hold for the actual NHANES sampling design.
+### 7. SBP Distribution, Expectation, and Variance
+
+The distribution of mean systolic blood pressure (`SBP_mean`) was examined using a density histogram and a fitted normal curve based on the sample mean and standard deviation.
+
+Descriptive measures, including the mean, median, standard deviation, and skewness, were calculated to assess the distribution's shape.
+
+The empirical expectation and variance of SBP were also calculated.
+
+Potential outliers were identified using the 1.5 × IQR rule and displayed using a boxplot. Outliers were not automatically removed from the analytical sample.
+
+The figures are saved as:
+
+- `figures/phase2_sbp_normal_comparison.png`
+- `figures/phase2_sbp_boxplot.png`
+
+These analyses are descriptive and unweighted. The normal distribution is examined as an approximation rather than assumed to be an exact model for the observed data.
