@@ -207,3 +207,16 @@ Bayes' theorem was used to calculate the empirical probability of diagnosed diab
 The probability was calculated using previously obtained marginal and conditional probabilities. The result was also verified directly using the observed counts from the contingency table.
 
 Both approaches produced the same result. These calculations are unweighted and descriptive.
+### 6. Binomial Distribution
+
+The binomial distribution was used as a simple theoretical model for counting participants with a mean systolic blood pressure of at least 130 mmHg.
+
+The model used 20 trials and an estimated success probability obtained from the unweighted analytical sample.
+
+To compare theoretical and observed counts, participants were randomly shuffled using a fixed random seed and divided into non-overlapping groups of 20.
+
+The number of participants satisfying the high SBP event was counted in each complete group. The observed mean, variance, and relative frequencies were compared with the corresponding binomial model values.
+
+A comparison figure is saved as `figures/phase2_binomial_comparison.png`.
+
+This comparison is descriptive. The assumptions of independent trials and constant success probability may not hold for the actual NHANES sampling design.

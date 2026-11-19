@@ -2,6 +2,8 @@
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from math import comb
+import matplotlib.pyplot as plt
 
 # 1. File paths
 ROOT = Path(__file__).resolve().parent.parent
@@ -219,3 +221,130 @@ print(
     "P(B|A) using counts =",
     round(p_B_given_A_direct, 4)
 )
+
+# Phase 2 - Section 6: Binomial Distribution
+
+# Number of independent trials in the model
+n = 20
+
+# Number of successes we want to calculate
+k = 6
+
+# Probability of success from our analytical sample
+p = p_A
+
+# Calculate the binomial probability
+binomial_probability = (
+    comb(n, k) * (p ** k) * ((1 - p) ** (n - k))
+)
+
+# Print the results
+print("\nBINOMIAL DISTRIBUTION")
+
+print("Number of trials (n):", n)
+print("Number of successes (k):", k)
+print("Probability of success (p):", round(p, 4))
+
+print(
+    "P(K = 6) =",
+    round(binomial_probability, 4)
+)
+
+print(
+    "P(K = 6) in percentage =",
+    round(binomial_probability * 100, 2),
+    "%"
+)
+
+# Phase 2 - Section 7: Observed vs. Binomial Counts
+
+# Randomly shuffle participants
+shuffled = sample.sample(frac=1, random_state=42)
+
+# Count high SBP participants in groups of 20
+group_counts = []
+
+for start in range(0, len(shuffled) - n + 1, n):
+    group = shuffled.iloc[start:start + n]
+    count = group["High_SBP"].sum()
+    group_counts.append(int(count))
+
+# Number of complete groups
+num_groups = len(group_counts)
+
+# Observed mean and variance
+observed_mean = np.mean(group_counts)
+observed_variance = np.var(group_counts, ddof=0)
+
+# Theoretical binomial mean and variance
+theoretical_mean = n * p
+theoretical_variance = n * p * (1 - p)
+
+# Observed proportion of groups with exactly 6 successes
+observed_p6 = group_counts.count(6) / num_groups
+
+print("\nOBSERVED VS. BINOMIAL COUNTS")
+
+print("Number of complete groups:", num_groups)
+print("Remaining participants:", len(sample) % n)
+
+print("Observed mean:", round(observed_mean, 3))
+print("Binomial mean:", round(theoretical_mean, 3))
+
+print("Observed variance:", round(observed_variance, 3))
+print("Binomial variance:", round(theoretical_variance, 3))
+
+print("Observed P(K=6):", round(observed_p6, 4))
+print("Binomial P(K=6):", round(binomial_probability, 4))
+
+# Observed relative frequencies for K = 0, 1, ..., 20
+k_values = np.arange(n + 1)
+
+observed_frequencies = (
+    pd.Series(group_counts)
+    .value_counts()
+    .reindex(k_values, fill_value=0)
+    / num_groups
+)
+
+# Theoretical binomial probabilities
+binomial_probabilities = []
+
+for k_value in k_values:
+    probability = (
+        comb(n, k_value)
+        * p ** k_value
+        * (1 - p) ** (n - k_value)
+    )
+    binomial_probabilities.append(probability)
+
+# Compare observed and theoretical distributions
+plt.figure(figsize=(10, 5))
+
+plt.bar(
+    k_values - 0.2,
+    observed_frequencies,
+    width=0.4,
+    label="Observed"
+)
+
+plt.bar(
+    k_values + 0.2,
+    binomial_probabilities,
+    width=0.4,
+    label="Binomial model"
+)
+
+plt.xlabel("Number of participants with SBP >= 130")
+plt.ylabel("Proportion / Probability")
+plt.title("Observed Counts vs. Binomial Distribution")
+plt.xticks(range(0, n + 1, 2))
+plt.legend()
+plt.tight_layout()
+
+plt.savefig(
+    ROOT / "figures" / "phase2_binomial_comparison.png",
+    dpi=150
+)
+
+plt.show()
