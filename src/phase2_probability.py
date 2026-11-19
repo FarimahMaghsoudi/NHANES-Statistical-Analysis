@@ -496,3 +496,48 @@ print("Mean SBP:", round(sbp.mean(), 2))
 
 print("Covariance using Pandas:", round(cov_bmi_sbp, 4))
 print("Covariance using formula:", round(cov_manual, 4))
+
+# Phase 2 - Section 11: Weighted vs. Unweighted Probability
+
+# Event A: SBP >= 130
+high_sbp = sample["High_SBP"].astype(int)
+
+# NHANES examination weights
+weights = sample["WTMEC2YR"]
+
+# Unweighted probability
+p_unweighted = high_sbp.mean()
+
+# Weighted probability
+p_weighted = np.average(high_sbp, weights=weights)
+
+# Verify weighted probability using the formula
+p_weighted_manual = (
+    (high_sbp * weights).sum() / weights.sum()
+)
+
+# Difference in percentage points
+weight_difference = (p_weighted - p_unweighted) * 100
+
+print("\nWEIGHTED VS. UNWEIGHTED PROBABILITY")
+
+print("Number of participants:", len(sample))
+
+print("Unweighted P(A):", round(p_unweighted, 4))
+print("Weighted P(A):", round(p_weighted, 4))
+print("Weighted P(A) using formula:", round(p_weighted_manual, 4))
+
+print(
+    "Unweighted percentage:",
+    round(p_unweighted * 100, 2)
+)
+
+print(
+    "Weighted percentage:",
+    round(p_weighted * 100, 2)
+)
+
+print(
+    "Difference (percentage points):",
+    round(weight_difference, 2)
+)

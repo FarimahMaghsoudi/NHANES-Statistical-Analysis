@@ -245,3 +245,14 @@ Covariance was calculated using the Pandas `cov()` function and verified using t
 The existing BMI versus SBP scatterplot from Phase 1 (`figures/fig5_bmi_sbp_scatter.png`) was reused for visual interpretation.
 
 This analysis is descriptive and unweighted. Covariance alone does not establish the strength, statistical significance, or causality of the relationship.
+### 9. Weighted and Unweighted Probability
+
+The empirical probability of having a mean systolic blood pressure of at least 130 mmHg was calculated using both unweighted and survey-weighted approaches.
+
+The unweighted probability was calculated as the proportion of participants satisfying the event in the analytical sample.
+
+The weighted probability was calculated using the NHANES examination weight (`WTMEC2YR`) and verified using the weighted probability formula.
+
+The results were compared to demonstrate how survey weights can affect probability estimates.
+
+This analysis reports point estimates only. The complete-case sample and complex NHANES survey design should be considered when interpreting the weighted result.
