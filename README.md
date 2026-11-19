@@ -236,3 +236,12 @@ The figures are saved as:
 - `figures/phase2_sbp_boxplot.png`
 
 These analyses are descriptive and unweighted. The normal distribution is examined as an approximation rather than assumed to be an exact model for the observed data.
+### 8. Covariance Between BMI and SBP
+
+The sample covariance between body mass index (`BMXBMI`) and mean systolic blood pressure (`SBP_mean`) was calculated to examine the direction of their joint variation.
+
+Covariance was calculated using the Pandas `cov()` function and verified using the sample covariance formula.
+
+The existing BMI versus SBP scatterplot from Phase 1 (`figures/fig5_bmi_sbp_scatter.png`) was reused for visual interpretation.
+
+This analysis is descriptive and unweighted. Covariance alone does not establish the strength, statistical significance, or causality of the relationship.

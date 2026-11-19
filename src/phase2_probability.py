@@ -472,3 +472,27 @@ plt.savefig(
 )
 
 plt.show()
+
+# Phase 2 - Section 10: Covariance of BMI and SBP
+
+# Select the two quantitative variables
+bmi = sample["BMXBMI"]
+sbp = sample["SBP_mean"]
+
+# Calculate sample covariance using Pandas
+cov_bmi_sbp = bmi.cov(sbp)
+
+# Check the result using the covariance formula
+cov_manual = (
+    ((bmi - bmi.mean()) * (sbp - sbp.mean())).sum()
+    / (len(sample) - 1)
+)
+
+print("\nCOVARIANCE OF BMI AND SBP")
+
+print("Number of participants:", len(sample))
+print("Mean BMI:", round(bmi.mean(), 2))
+print("Mean SBP:", round(sbp.mean(), 2))
+
+print("Covariance using Pandas:", round(cov_bmi_sbp, 4))
+print("Covariance using formula:", round(cov_manual, 4))
