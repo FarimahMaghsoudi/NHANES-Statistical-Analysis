@@ -202,3 +202,20 @@ print(
     "Difference (percentage points) =",
     round(independence_gap * 100, 2)
 )
+
+# Phase 2 - Section 5: Bayes' Theorem
+
+# Calculate P(B|A) using Bayes' theorem
+p_B_given_A = (p_A_given_B * p_B) / p_A
+
+# Verify the result using observed counts
+p_B_given_A_direct = (A & B).sum() / A.sum()
+
+print("\nBAYES' THEOREM")
+
+print("P(B|A) using Bayes =", round(p_B_given_A, 4))
+
+print(
+    "P(B|A) using counts =",
+    round(p_B_given_A_direct, 4)
+)

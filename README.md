@@ -200,3 +200,10 @@ These calculations are unweighted and descriptive. They do not account for poten
 The independence of high systolic blood pressure and diagnosed diabetes was explored by comparing the observed joint probability, P(A and B), with the product of the marginal probabilities, P(A) × P(B).
 
 This is a descriptive examination of empirical independence. No formal hypothesis test was performed.
+### 5. Bayes' Theorem
+
+Bayes' theorem was used to calculate the empirical probability of diagnosed diabetes among participants with a mean systolic blood pressure of at least 130 mmHg.
+
+The probability was calculated using previously obtained marginal and conditional probabilities. The result was also verified directly using the observed counts from the contingency table.
+
+Both approaches produced the same result. These calculations are unweighted and descriptive.
