@@ -541,3 +541,45 @@ print(
     "Difference (percentage points):",
     round(weight_difference, 2)
 )
+
+# Phase 2 - Section 12: Conditional Probabilities by Age Group
+
+# Divide participants into two age groups
+younger = sample[
+    (sample["RIDAGEYR"] >= 20)
+    & (sample["RIDAGEYR"] < 50)
+]
+
+older = sample[sample["RIDAGEYR"] >= 50]
+
+# Count participants in each group
+n_younger = len(younger)
+n_older = len(older)
+
+# Count high SBP cases in each group
+high_sbp_younger = younger["High_SBP"].sum()
+high_sbp_older = older["High_SBP"].sum()
+
+# Calculate conditional probabilities
+p_A_younger = younger["High_SBP"].mean()
+p_A_older = older["High_SBP"].mean()
+
+# Difference in percentage points
+age_difference = (p_A_older - p_A_younger) * 100
+
+print("\nCONDITIONAL PROBABILITIES BY AGE GROUP")
+
+print("Age 20-49 - N:", n_younger)
+print("Age 20-49 - High SBP cases:", high_sbp_younger)
+print("P(A | Age 20-49):", round(p_A_younger, 4))
+
+print("\nAge 50+ - N:", n_older)
+print("Age 50+ - High SBP cases:", high_sbp_older)
+print("P(A | Age 50+):", round(p_A_older, 4))
+
+print(
+    "\nDifference (percentage points):",
+    round(age_difference, 2)
+)
+
+print("Total participants in both groups:", n_younger + n_older)

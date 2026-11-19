@@ -256,3 +256,12 @@ The weighted probability was calculated using the NHANES examination weight (`WT
 The results were compared to demonstrate how survey weights can affect probability estimates.
 
 This analysis reports point estimates only. The complete-case sample and complex NHANES survey design should be considered when interpreting the weighted result.
+### 10. Conditional Probabilities by Age Group
+
+Participants were divided into two age groups (20–49 years and 50 years or older) using the `RIDAGEYR` variable.
+
+The unweighted empirical probability of having a mean systolic blood pressure of at least 130 mmHg was calculated separately for each group.
+
+The probabilities were compared to examine differences in high SBP occurrence across age groups.
+
+The analysis is descriptive and does not adjust for other factors that may be associated with systolic blood pressure.
