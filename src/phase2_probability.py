@@ -460,6 +460,7 @@ print("Maximum SBP:", round(sbp.max(), 2))
 plt.figure(figsize=(8, 5))
 
 plt.boxplot(sbp)
+plt.xticks([1], ["SBP"])
 
 plt.ylabel("Mean systolic blood pressure (mmHg)")
 plt.title("SBP Distribution and Potential Outliers")
