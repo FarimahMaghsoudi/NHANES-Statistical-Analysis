@@ -42,8 +42,9 @@ NHANES-Statistical-Analysis/
 ├── figures/
 ├── reports/
 │   ├── phase1_draft.md
-│   └── NHANES_Phase1_Report.pdf
-│   └── phase2_draft.md
+│   ├── NHANES_Phase1_Report.pdf
+│   ├── phase2_draft.md
+│   └── NHANES_Phase2_Report.pdf
 ├── PROJECT_CARD.md
 ├── requirements.txt
 ├── .gitignore
