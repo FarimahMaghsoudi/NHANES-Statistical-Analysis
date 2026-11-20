@@ -1,6 +1,6 @@
 # PROJECT_CARD — Route A: NHANES 2021–2023
 
-**Status:** Phase 1 analysis completed; documentation under final review. Topic approval status to be confirmed.
+**Status:** Phase 1 completed; Phase 2 analyses completed and under final review. Topic approval status to be confirmed.
 
 ## 1. Dataset and selected files
 - **Path:** A — CDC/NCHS National Health and Nutrition Examination Survey (NHANES), August 2021–August 2023.
@@ -52,7 +52,7 @@ These are testable hypotheses, not assumed findings. Exact null and alternative 
 
 ## 9. Survey design and early data feasibility
 - Candidate design variables in DEMO_L: `WTMEC2YR`, `SDMVSTRA`, `SDMVPSU`; determine the correct analytic use following **2021–2023-specific CDC guidance**.
-- The five uploaded files were verified as readable: DEMO_L (11,933 records), BMX_L (8,860), BPXO_L (7,801), SMQ_L (9,015), DIQ_L (11,744). These are file sizes, **not** the final analytic sample.
+- The five uploaded files were verified as readable: DEMO_L (11,933 records), BMX_L (8,860), BPXO_L (7,801), SMQ_L (9,015), DIQ_L (11,744). These are record counts, not the final analytic sample size.
 
 - Phase 1 analysis identified 7,809 adults aged 20 years and older. After applying the predefined eligibility criteria, excluding missing or unsuitable values in the main analytical variables, and checking survey design requirements, the final complete-case analytical sample contained 5,588 participants.
 - The sequential exclusion counts, missing-data assessment, and data validity checks are documented in `reports/phase1_draft.md` and reproduced by `src/phase1_quality_audit.py`.

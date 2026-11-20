@@ -32,6 +32,7 @@ Raw NHANES files are not included in this repository. They must be downloaded fr
 NHANES-Statistical-Analysis/
 ├── data/
 │   └── raw/
+│   └── README.md
 ├── src/
 │   ├── phase1_quality_audit.py
 │   ├── phase1_descriptive_statistics.py
@@ -42,6 +43,7 @@ NHANES-Statistical-Analysis/
 ├── reports/
 │   ├── phase1_draft.md
 │   └── NHANES_Phase1_Report.pdf
+│   └── phase2_draft.md
 ├── PROJECT_CARD.md
 ├── requirements.txt
 ├── .gitignore
@@ -158,33 +160,6 @@ These probabilities are calculated without survey weights and describe the analy
 
 Additional probability analyses and NHANES-specific comparisons will be added as Phase 2 progresses.
 
-## Analytical Sample
-
-The initial demographic dataset contains 11,933 participants.
-
-Among them, 7,809 participants are aged 20 years or older.
-
-After applying the specified eligibility criteria and excluding records with missing or unsuitable values for the main variables, the complete-case analytical sample contains 5,588 participants.
-
-The Phase 2 script applies the same eligibility criteria to reconstruct the analytical sample from the original NHANES files.
-
-## Statistical Considerations
-
-NHANES uses a complex probability sampling design.
-
-Unweighted descriptive statistics represent the analyzed sample. Population-oriented estimates require suitable survey weights, and valid standard errors additionally require consideration of the survey design.
-
-This project is observational. Reported associations should not be interpreted as evidence of causation.
-
-## Reproducibility
-
-All scripts are intended to be executed from the repository root directory.
-
-Raw data are excluded from version control using `.gitignore`.
-
-The Phase 2 script reads the original XPT files and reconstructs the analytical sample using the same selection criteria as Phase 1.
-
-The analysis reports, figures, and aggregate statistical outputs document the results of each project phase.
 ### 3. Conditional Probabilities
 
 The script calculates two empirical conditional probabilities:
@@ -265,3 +240,31 @@ The unweighted empirical probability of having a mean systolic blood pressure of
 The probabilities were compared to examine differences in high SBP occurrence across age groups.
 
 The analysis is descriptive and does not adjust for other factors that may be associated with systolic blood pressure.
+
+## Analytical Sample
+
+The initial demographic dataset contains 11,933 participants.
+
+Among them, 7,809 participants are aged 20 years or older.
+
+After applying the specified eligibility criteria and excluding records with missing or unsuitable values for the main variables, the complete-case analytical sample contains 5,588 participants.
+
+The Phase 2 script applies the same eligibility criteria to reconstruct the analytical sample from the original NHANES files.
+
+## Statistical Considerations
+
+NHANES uses a complex probability sampling design.
+
+Unweighted descriptive statistics represent the analyzed sample. Population-oriented estimates require suitable survey weights, and valid standard errors additionally require consideration of the survey design.
+
+This project is observational. Reported associations should not be interpreted as evidence of causation.
+
+## Reproducibility
+
+All scripts are intended to be executed from the repository root directory.
+
+Raw data are excluded from version control using `.gitignore`.
+
+The Phase 2 script reads the original XPT files and reconstructs the analytical sample using the same selection criteria as Phase 1.
+
+The analysis reports, figures, and aggregate statistical outputs document the results of each project phase.

@@ -15,9 +15,9 @@ names = ["DEMO", "BMX", "SMQ", "DIQ", "BPXO"]
 files = {}
 for name in names:
     files[name] = pd.read_sas(
-    DATA / f"{name}_L.xpt",
-    format="xport",
-    encoding=None
+        DATA / f"{name}_L.xpt",
+        format="xport",
+        encoding=None
 )
 
 # 3. Keep adults aged 20 and older
@@ -112,31 +112,6 @@ print(
          "High_SBP", "Has_Diabetes"]
     ].head()
 )
-# Define the two events
-A = sample["High_SBP"]
-B = sample["Has_Diabetes"]
-
-# Marginal probabilities
-p_A = A.mean()
-p_B = B.mean()
-
-# Joint probability
-p_AB = (A & B).mean()
-
-# Print the results
-print("\nMARGINAL AND JOINT PROBABILITIES")
-
-print("P(A) =", round(p_A, 4))
-print("P(B) =", round(p_B, 4))
-print("P(A and B) =", round(p_AB, 4))
-
-# Show the contingency table
-print("\nContingency Table:")
-table = pd.crosstab(
-    sample["Has_Diabetes"],
-    sample["High_SBP"]
-)
-print(table)
 
 # Phase 2 - Section 2: Marginal and Joint Probabilities
 # Define the two events
