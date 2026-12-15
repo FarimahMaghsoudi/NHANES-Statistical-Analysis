@@ -1,0 +1,4 @@
+Parameter,Unweighted_Estimate,Weighted_Estimate,Unit,N
+Mean SBP,122.743438,121.021784,mmHg,5588
+Proportion with SBP >= 130,0.292412,0.248824,Proportion,5588
+Mean SBP difference (50+ minus 20-49),12.665775,12.222917,mmHg,5588
