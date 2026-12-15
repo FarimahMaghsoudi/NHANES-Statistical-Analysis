@@ -7,166 +7,20 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 from phase3.data_preparation import prepare_data
-
+from phase3.config import OUTPUT_DIR
+from phase3.point_estimation import run_point_estimation
 
 sample = prepare_data()
 # ==========================================
-# Phase 3 - Section 1
-# Parameters and Point Estimators
-# ==========================================
 
-from pathlib import Path
+# Phase 3.1 - Point Estimation
+point_estimates = run_point_estimation(sample)
 
-print("\n" + "=" * 50)
-print("PHASE 3.1 - PARAMETERS AND POINT ESTIMATORS")
-print("=" * 50)
+# Temporary compatibility with remaining sections
+phase3_output = OUTPUT_DIR
 
-# Output directory
-phase3_output = (
-    Path(__file__).resolve().parent.parent / "outputs"
-)
-
-phase3_output.mkdir(parents=True, exist_ok=True)
-
-
-# Weighted mean function
-def weighted_mean(data, column):
-
-    return np.average(
-        data[column],
-        weights=data["WTMEC2YR"]
-    )
-
-
-# ------------------------------------------
-# Parameter 1: Mean SBP
-# ------------------------------------------
-
-mean_sbp_unweighted = sample["SBP_mean"].mean()
-
-mean_sbp_weighted = weighted_mean(
-    sample,
-    "SBP_mean"
-)
-
-print("\nPARAMETER 1: MEAN SBP")
-
-print(f"Unweighted mean: {mean_sbp_unweighted:.4f}")
-print(f"Weighted mean: {mean_sbp_weighted:.4f}")
-
-
-# ------------------------------------------
-# Parameter 2: Proportion of High SBP
-# ------------------------------------------
-
-p_high_unweighted = sample["High_SBP"].mean()
-
-p_high_weighted = weighted_mean(
-    sample,
-    "High_SBP"
-)
-
-print("\nPARAMETER 2: PROPORTION OF HIGH SBP")
-
-print(f"Unweighted proportion: {p_high_unweighted:.6f}")
-print(f"Weighted proportion: {p_high_weighted:.6f}")
-
-print(f"Unweighted percentage: {p_high_unweighted * 100:.2f}%")
-print(f"Weighted percentage: {p_high_weighted * 100:.2f}%")
-
-
-# ------------------------------------------
-# Parameter 3: Age group mean difference
-# ------------------------------------------
-
-young = sample.loc[
-    sample["Age_Group"] == "20-49"
-]
-
-older = sample.loc[
-    sample["Age_Group"] == "50+"
-]
-
-young_mean = young["SBP_mean"].mean()
-older_mean = older["SBP_mean"].mean()
-
-young_mean_weighted = weighted_mean(
-    young,
-    "SBP_mean"
-)
-
-older_mean_weighted = weighted_mean(
-    older,
-    "SBP_mean"
-)
-
-age_difference_unweighted = (
-    older_mean - young_mean
-)
-
-age_difference_weighted = (
-    older_mean_weighted - young_mean_weighted
-)
-
-print("\nPARAMETER 3: AGE GROUP DIFFERENCE")
-
-print(f"Age 20-49 sample size: {len(young)}")
-print(f"Age 50+ sample size: {len(older)}")
-
-print(f"Age 20-49 mean SBP: {young_mean:.4f}")
-print(f"Age 50+ mean SBP: {older_mean:.4f}")
-
-print(f"Age 20-49 weighted mean: {young_mean_weighted:.4f}")
-print(f"Age 50+ weighted mean: {older_mean_weighted:.4f}")
-
-print(f"Unweighted difference: {age_difference_unweighted:.4f}")
-print(f"Weighted difference: {age_difference_weighted:.4f}")
-
-
-# ------------------------------------------
-# Save point estimates
-# ------------------------------------------
-
-parameter_results = pd.DataFrame([
-    {
-        "Parameter": "Mean SBP",
-        "Unweighted_Estimate": mean_sbp_unweighted,
-        "Weighted_Estimate": mean_sbp_weighted,
-        "Unit": "mmHg",
-        "N": len(sample)
-    },
-    {
-        "Parameter": "Proportion with SBP >= 130",
-        "Unweighted_Estimate": p_high_unweighted,
-        "Weighted_Estimate": p_high_weighted,
-        "Unit": "Proportion",
-        "N": len(sample)
-    },
-    {
-        "Parameter": "Mean SBP difference (50+ minus 20-49)",
-        "Unweighted_Estimate": age_difference_unweighted,
-        "Weighted_Estimate": age_difference_weighted,
-        "Unit": "mmHg",
-        "N": len(sample)
-    }
-])
-
-output_file = (
-    phase3_output / "phase3_point_estimates.csv"
-)
-
-parameter_results.to_csv(
-    output_file,
-    index=False,
-    float_format="%.6f"
-)
-
-print("\nPOINT ESTIMATION SUMMARY")
-print(parameter_results.round(6).to_string(index=False))
-
-print(f"\nResults saved to: {output_file}")
-
-print("\nPhase 3.1 completed successfully.")
+mean_sbp_weighted = point_estimates["mean_sbp_weighted"]
+p_high_weighted = point_estimates["p_high_weighted"]
 # ==========================================
 # Phase 3 - Section 2
 # Sampling Distribution and Standard Error
