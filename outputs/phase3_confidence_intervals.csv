@@ -1,0 +1,5 @@
+Parameter,Method,Estimate,Standard_Error,Degrees_of_Freedom,Critical_Value,CI_Lower,CI_Upper,Confidence_Level,Unit,N,CI_Width
+Mean SBP,Unweighted IID t,122.743438,0.239955,5587.000000,1.960389,122.273033,123.213844,0.950000,mmHg,5588,0.940812
+Proportion with SBP >= 130,Unweighted IID Wald,0.292412,0.006085,,1.959964,0.280486,0.304339,0.950000,Proportion,5588,0.023853
+Mean SBP,Survey weighted Taylor,121.021784,0.351178,15.000000,2.131450,120.273265,121.770303,0.950000,mmHg,5588,1.497038
+Proportion with SBP >= 130,Survey weighted Taylor Wald,0.248824,0.008805,15.000000,2.131450,0.230057,0.267592,0.950000,Proportion,5588,0.037535

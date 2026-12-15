@@ -611,3 +611,604 @@ print(
 )
 
 print("\nPhase 3.2 completed successfully.")
+# ==========================================
+# Phase 3 - Section 3
+# Confidence Intervals
+# ==========================================
+
+from scipy import stats
+
+print("\n" + "=" * 50)
+print("PHASE 3.3 - CONFIDENCE INTERVALS")
+print("=" * 50)
+
+alpha = 0.05
+confidence_level = 1 - alpha
+n_total = len(sample)
+
+ci_results = []
+
+
+# ------------------------------------------
+# 1. Unweighted mean SBP confidence interval
+# IID benchmark
+# ------------------------------------------
+
+mean_sbp = sample["SBP_mean"].mean()
+
+sd_sbp = sample["SBP_mean"].std(ddof=1)
+
+se_mean_iid = sd_sbp / np.sqrt(n_total)
+
+df_mean = n_total - 1
+
+t_critical = stats.t.ppf(
+    1 - alpha / 2,
+    df=df_mean
+)
+
+margin_mean_iid = t_critical * se_mean_iid
+
+mean_iid_lower = mean_sbp - margin_mean_iid
+mean_iid_upper = mean_sbp + margin_mean_iid
+
+ci_results.append({
+    "Parameter": "Mean SBP",
+    "Method": "Unweighted IID t",
+    "Estimate": mean_sbp,
+    "Standard_Error": se_mean_iid,
+    "Degrees_of_Freedom": df_mean,
+    "Critical_Value": t_critical,
+    "CI_Lower": mean_iid_lower,
+    "CI_Upper": mean_iid_upper,
+    "Confidence_Level": confidence_level,
+    "Unit": "mmHg",
+    "N": n_total
+})
+
+print("\n1. UNWEIGHTED MEAN SBP")
+
+print(f"Estimate: {mean_sbp:.6f}")
+print(f"Standard error: {se_mean_iid:.6f}")
+print(f"Degrees of freedom: {df_mean}")
+print(f"Critical t-value: {t_critical:.6f}")
+print(f"Margin of error: {margin_mean_iid:.6f}")
+
+print(
+    f"95% CI: [{mean_iid_lower:.6f}, "
+    f"{mean_iid_upper:.6f}]"
+)
+
+
+# ------------------------------------------
+# 2. Unweighted High SBP proportion
+# IID Wald confidence interval
+# ------------------------------------------
+
+p_high = sample["High_SBP"].mean()
+
+se_proportion_iid = np.sqrt(
+    p_high * (1 - p_high) / n_total
+)
+
+z_critical = stats.norm.ppf(
+    1 - alpha / 2
+)
+
+margin_prop_iid = (
+    z_critical * se_proportion_iid
+)
+
+prop_iid_lower = p_high - margin_prop_iid
+prop_iid_upper = p_high + margin_prop_iid
+
+ci_results.append({
+    "Parameter": "Proportion with SBP >= 130",
+    "Method": "Unweighted IID Wald",
+    "Estimate": p_high,
+    "Standard_Error": se_proportion_iid,
+    "Degrees_of_Freedom": np.nan,
+    "Critical_Value": z_critical,
+    "CI_Lower": prop_iid_lower,
+    "CI_Upper": prop_iid_upper,
+    "Confidence_Level": confidence_level,
+    "Unit": "Proportion",
+    "N": n_total
+})
+
+print("\n2. UNWEIGHTED HIGH SBP PROPORTION")
+
+print(f"Estimate: {p_high:.6f}")
+print(f"Standard error: {se_proportion_iid:.6f}")
+print(f"Critical z-value: {z_critical:.6f}")
+
+print(
+    f"95% CI: [{prop_iid_lower:.6f}, "
+    f"{prop_iid_upper:.6f}]"
+)
+
+print(
+    f"95% CI (%): [{prop_iid_lower * 100:.2f}%, "
+    f"{prop_iid_upper * 100:.2f}%]"
+)
+
+
+# ------------------------------------------
+# 3. Reconstruct the full survey design
+# ------------------------------------------
+
+project_root = Path(__file__).resolve().parent.parent
+
+demo_paths = list(
+    (project_root / "data").rglob("DEMO_L.xpt")
+)
+
+assert len(demo_paths) == 1, (
+    "Expected exactly one DEMO_L.xpt file."
+)
+
+survey_frame = pd.read_sas(
+    demo_paths[0],
+    format="xport"
+)
+
+survey_frame = survey_frame[
+    [
+        "SEQN",
+        "WTMEC2YR",
+        "SDMVSTRA",
+        "SDMVPSU"
+    ]
+].copy()
+
+# Retain examined participants with valid weights
+survey_frame = survey_frame.loc[
+    survey_frame["WTMEC2YR"] > 0
+].copy()
+
+survey_frame = survey_frame.dropna(
+    subset=["SDMVSTRA", "SDMVPSU"]
+)
+
+assert survey_frame["SEQN"].is_unique
+
+assert sample["SEQN"].isin(
+    survey_frame["SEQN"]
+).all()
+
+# Attach analytical outcomes
+survey_frame = survey_frame.merge(
+    sample[
+        [
+            "SEQN",
+            "SBP_mean",
+            "High_SBP"
+        ]
+    ],
+    on="SEQN",
+    how="left",
+    validate="one_to_one",
+    indicator=True
+)
+
+survey_frame["In_Analysis"] = (
+    survey_frame["_merge"] == "both"
+)
+
+assert survey_frame["In_Analysis"].sum() == n_total
+
+print("\nFULL SURVEY DESIGN FRAME")
+
+print(f"Survey records: {len(survey_frame)}")
+
+print(
+    "Analytical records:",
+    survey_frame["In_Analysis"].sum()
+)
+
+print(
+    "Records outside analysis:",
+    (~survey_frame["In_Analysis"]).sum()
+)
+
+
+# ------------------------------------------
+# 4. Survey Taylor variance helper
+# ------------------------------------------
+
+def taylor_variance(design, linearized):
+
+    work = design[
+        ["SDMVSTRA", "SDMVPSU"]
+    ].copy()
+
+    work["Linearized"] = np.asarray(
+        linearized,
+        dtype=float
+    )
+
+    # Aggregate contributions within each PSU
+    psu_totals = (
+        work
+        .groupby(["SDMVSTRA", "SDMVPSU"])
+        ["Linearized"]
+        .sum()
+        .reset_index()
+    )
+
+    variance = 0.0
+
+    # Calculate variance within each stratum
+    for _, stratum in psu_totals.groupby(
+        "SDMVSTRA"
+    ):
+
+        z = stratum["Linearized"].to_numpy()
+
+        m = len(z)
+
+        if m < 2:
+            raise ValueError(
+                "Singleton PSU stratum detected."
+            )
+
+        variance += (
+            m / (m - 1)
+        ) * np.sum(
+            (z - z.mean()) ** 2
+        )
+
+    n_strata = psu_totals["SDMVSTRA"].nunique()
+
+    n_psus = len(psu_totals)
+
+    design_df = n_psus - n_strata
+
+    return variance, design_df
+
+
+# ------------------------------------------
+# 5. Survey-weighted mean and Taylor SE
+# ------------------------------------------
+
+def survey_mean_taylor(
+    design,
+    column,
+    domain=None
+):
+
+    eligible = design["In_Analysis"].to_numpy(
+        dtype=bool
+    ).copy()
+
+    if domain is not None:
+
+        eligible &= np.asarray(
+            domain,
+            dtype=bool
+        )
+
+    weights = design["WTMEC2YR"].to_numpy(
+        dtype=float
+    )
+
+    values = design[column].to_numpy(
+        dtype=float
+    )
+
+    eligible &= np.isfinite(values)
+
+    weight_sum = weights[eligible].sum()
+
+    if weight_sum <= 0:
+        raise ValueError(
+            "No positive domain weight."
+        )
+
+    estimate = np.sum(
+        weights[eligible] * values[eligible]
+    ) / weight_sum
+
+    # Records outside the domain contribute zero
+    linearized = np.zeros(len(design))
+
+    linearized[eligible] = (
+        weights[eligible]
+        * (values[eligible] - estimate)
+        / weight_sum
+    )
+
+    variance, full_design_df = taylor_variance(
+        design,
+        linearized
+    )
+
+    # Domain-specific degrees of freedom
+    domain_design = design.loc[
+        eligible,
+        ["SDMVSTRA", "SDMVPSU"]
+    ].drop_duplicates()
+
+    domain_df = (
+        len(domain_design)
+        - domain_design["SDMVSTRA"].nunique()
+    )
+
+    return (
+        estimate,
+        np.sqrt(variance),
+        domain_df,
+        linearized
+    )
+
+
+# ------------------------------------------
+# 6. Survey-weighted mean SBP confidence interval
+# ------------------------------------------
+
+(
+    mean_survey,
+    se_mean_survey,
+    survey_df,
+    mean_linearized
+) = survey_mean_taylor(
+    survey_frame,
+    "SBP_mean"
+)
+
+survey_t_critical = stats.t.ppf(
+    1 - alpha / 2,
+    df=survey_df
+)
+
+mean_survey_lower = (
+    mean_survey
+    - survey_t_critical * se_mean_survey
+)
+
+mean_survey_upper = (
+    mean_survey
+    + survey_t_critical * se_mean_survey
+)
+
+ci_results.append({
+    "Parameter": "Mean SBP",
+    "Method": "Survey weighted Taylor",
+    "Estimate": mean_survey,
+    "Standard_Error": se_mean_survey,
+    "Degrees_of_Freedom": survey_df,
+    "Critical_Value": survey_t_critical,
+    "CI_Lower": mean_survey_lower,
+    "CI_Upper": mean_survey_upper,
+    "Confidence_Level": confidence_level,
+    "Unit": "mmHg",
+    "N": n_total
+})
+
+print("\n3. SURVEY-WEIGHTED MEAN SBP")
+
+print(f"Estimate: {mean_survey:.6f}")
+print(f"Taylor standard error: {se_mean_survey:.6f}")
+print(f"Design degrees of freedom: {survey_df}")
+print(f"Critical t-value: {survey_t_critical:.6f}")
+
+print(
+    f"95% CI: [{mean_survey_lower:.6f}, "
+    f"{mean_survey_upper:.6f}]"
+)
+
+
+# ------------------------------------------
+# 7. Survey-weighted proportion CI
+# ------------------------------------------
+
+survey_frame["High_SBP_numeric"] = (
+    survey_frame["High_SBP"].astype(float)
+)
+
+(
+    prop_survey,
+    se_prop_survey,
+    prop_survey_df,
+    prop_linearized
+) = survey_mean_taylor(
+    survey_frame,
+    "High_SBP_numeric"
+)
+
+prop_t_critical = stats.t.ppf(
+    1 - alpha / 2,
+    df=prop_survey_df
+)
+
+prop_survey_lower = (
+    prop_survey
+    - prop_t_critical * se_prop_survey
+)
+
+prop_survey_upper = (
+    prop_survey
+    + prop_t_critical * se_prop_survey
+)
+
+ci_results.append({
+    "Parameter": "Proportion with SBP >= 130",
+    "Method": "Survey weighted Taylor Wald",
+    "Estimate": prop_survey,
+    "Standard_Error": se_prop_survey,
+    "Degrees_of_Freedom": prop_survey_df,
+    "Critical_Value": prop_t_critical,
+    "CI_Lower": prop_survey_lower,
+    "CI_Upper": prop_survey_upper,
+    "Confidence_Level": confidence_level,
+    "Unit": "Proportion",
+    "N": n_total
+})
+
+print("\n4. SURVEY-WEIGHTED HIGH SBP PROPORTION")
+
+print(f"Estimate: {prop_survey:.6f}")
+print(f"Taylor standard error: {se_prop_survey:.6f}")
+print(f"Design degrees of freedom: {prop_survey_df}")
+
+print(
+    f"95% CI: [{prop_survey_lower:.6f}, "
+    f"{prop_survey_upper:.6f}]"
+)
+
+print(
+    f"95% CI (%): [{prop_survey_lower * 100:.2f}%, "
+    f"{prop_survey_upper * 100:.2f}%]"
+)
+
+
+# ------------------------------------------
+# 8. Validate point estimates
+# ------------------------------------------
+
+assert np.isclose(
+    mean_survey,
+    mean_sbp_weighted
+)
+
+assert np.isclose(
+    prop_survey,
+    p_high_weighted
+)
+
+assert survey_df == 15
+assert prop_survey_df == 15
+
+assert mean_survey_lower < mean_survey < mean_survey_upper
+
+assert (
+    0 <= prop_survey_lower
+    <= prop_survey
+    <= prop_survey_upper
+    <= 1
+)
+
+print("\nAll confidence interval checks passed.")
+
+
+# ------------------------------------------
+# 9. Save results
+# ------------------------------------------
+
+ci_summary = pd.DataFrame(ci_results)
+
+ci_summary["CI_Width"] = (
+    ci_summary["CI_Upper"]
+    - ci_summary["CI_Lower"]
+)
+
+ci_output_file = (
+    phase3_output / "phase3_confidence_intervals.csv"
+)
+
+ci_summary.to_csv(
+    ci_output_file,
+    index=False,
+    float_format="%.6f"
+)
+
+print("\nCONFIDENCE INTERVAL SUMMARY")
+
+print(
+    ci_summary.round(6).to_string(index=False)
+)
+
+print(f"\nResults saved to: {ci_output_file}")
+
+
+# ------------------------------------------
+# 10. Plot confidence intervals
+# ------------------------------------------
+
+fig, axes = plt.subplots(
+    1, 2,
+    figsize=(12, 4.5)
+)
+
+parameters = [
+    "Mean SBP",
+    "Proportion with SBP >= 130"
+]
+
+for ax, parameter in zip(axes, parameters):
+
+    subset_ci = ci_summary.loc[
+        ci_summary["Parameter"] == parameter
+    ].reset_index(drop=True)
+
+    scale = 1 if parameter == "Mean SBP" else 100
+
+    estimates = (
+        subset_ci["Estimate"].to_numpy() * scale
+    )
+
+    lower_errors = (
+        subset_ci["Estimate"]
+        - subset_ci["CI_Lower"]
+    ).to_numpy() * scale
+
+    upper_errors = (
+        subset_ci["CI_Upper"]
+        - subset_ci["Estimate"]
+    ).to_numpy() * scale
+
+    for i, color in enumerate(
+        ["gray", "steelblue"]
+    ):
+
+        ax.errorbar(
+            estimates[i],
+            i,
+            xerr=[
+                [lower_errors[i]],
+                [upper_errors[i]]
+            ],
+            fmt="o",
+            color=color,
+            capsize=6,
+            markersize=7,
+            linewidth=2
+        )
+
+    ax.set_yticks([0, 1])
+
+    ax.set_yticklabels([
+        "Unweighted IID",
+        "Survey weighted"
+    ])
+
+    ax.invert_yaxis()
+
+    if parameter == "Mean SBP":
+
+        ax.set_title("Mean Systolic Blood Pressure")
+        ax.set_xlabel("Mean SBP (mmHg)")
+
+    else:
+
+        ax.set_title("Proportion with SBP >= 130")
+        ax.set_xlabel("Percentage (%)")
+
+    ax.grid(axis="x", alpha=0.3)
+
+fig.suptitle(
+    "Comparison of 95% Confidence Intervals",
+    fontsize=14
+)
+
+plt.tight_layout()
+
+plt.savefig(
+    phase3_figures / "phase3_confidence_intervals.png",
+    dpi=300,
+    bbox_inches="tight"
+)
+
+plt.close(fig)
+
+print("\nPhase 3.3 completed successfully.")
