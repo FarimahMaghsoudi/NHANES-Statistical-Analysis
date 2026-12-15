@@ -10,6 +10,12 @@ from phase3.data_preparation import prepare_data
 from phase3.config import OUTPUT_DIR, FIGURES_DIR
 from phase3.point_estimation import run_point_estimation
 from phase3.sampling_distribution import run_sampling_distribution
+from phase3.survey_utils import (
+    build_survey_frame,
+    print_survey_summary,
+    taylor_variance,
+    survey_mean_taylor,
+)
 sample = prepare_data()
 # ==========================================
 
@@ -147,215 +153,12 @@ print(
     f"{prop_iid_upper * 100:.2f}%]"
 )
 
-
 # ------------------------------------------
 # 3. Reconstruct the full survey design
 # ------------------------------------------
 
-project_root = Path(__file__).resolve().parent.parent
-
-demo_paths = list(
-    (project_root / "data").rglob("DEMO_L.xpt")
-)
-
-assert len(demo_paths) == 1, (
-    "Expected exactly one DEMO_L.xpt file."
-)
-
-survey_frame = pd.read_sas(
-    demo_paths[0],
-    format="xport"
-)
-
-survey_frame = survey_frame[
-    [
-        "SEQN",
-        "WTMEC2YR",
-        "SDMVSTRA",
-        "SDMVPSU"
-    ]
-].copy()
-
-# Retain examined participants with valid weights
-survey_frame = survey_frame.loc[
-    survey_frame["WTMEC2YR"] > 0
-].copy()
-
-survey_frame = survey_frame.dropna(
-    subset=["SDMVSTRA", "SDMVPSU"]
-)
-
-assert survey_frame["SEQN"].is_unique
-
-assert sample["SEQN"].isin(
-    survey_frame["SEQN"]
-).all()
-
-# Attach analytical outcomes
-survey_frame = survey_frame.merge(
-    sample[
-        [
-            "SEQN",
-            "SBP_mean",
-            "High_SBP"
-        ]
-    ],
-    on="SEQN",
-    how="left",
-    validate="one_to_one",
-    indicator=True
-)
-
-survey_frame["In_Analysis"] = (
-    survey_frame["_merge"] == "both"
-)
-
-assert survey_frame["In_Analysis"].sum() == n_total
-
-print("\nFULL SURVEY DESIGN FRAME")
-
-print(f"Survey records: {len(survey_frame)}")
-
-print(
-    "Analytical records:",
-    survey_frame["In_Analysis"].sum()
-)
-
-print(
-    "Records outside analysis:",
-    (~survey_frame["In_Analysis"]).sum()
-)
-
-
-# ------------------------------------------
-# 4. Survey Taylor variance helper
-# ------------------------------------------
-
-def taylor_variance(design, linearized):
-
-    work = design[
-        ["SDMVSTRA", "SDMVPSU"]
-    ].copy()
-
-    work["Linearized"] = np.asarray(
-        linearized,
-        dtype=float
-    )
-
-    # Aggregate contributions within each PSU
-    psu_totals = (
-        work
-        .groupby(["SDMVSTRA", "SDMVPSU"])
-        ["Linearized"]
-        .sum()
-        .reset_index()
-    )
-
-    variance = 0.0
-
-    # Calculate variance within each stratum
-    for _, stratum in psu_totals.groupby(
-        "SDMVSTRA"
-    ):
-
-        z = stratum["Linearized"].to_numpy()
-
-        m = len(z)
-
-        if m < 2:
-            raise ValueError(
-                "Singleton PSU stratum detected."
-            )
-
-        variance += (
-            m / (m - 1)
-        ) * np.sum(
-            (z - z.mean()) ** 2
-        )
-
-    n_strata = psu_totals["SDMVSTRA"].nunique()
-
-    n_psus = len(psu_totals)
-
-    design_df = n_psus - n_strata
-
-    return variance, design_df
-
-
-# ------------------------------------------
-# 5. Survey-weighted mean and Taylor SE
-# ------------------------------------------
-
-def survey_mean_taylor(
-    design,
-    column,
-    domain=None
-):
-
-    eligible = design["In_Analysis"].to_numpy(
-        dtype=bool
-    ).copy()
-
-    if domain is not None:
-
-        eligible &= np.asarray(
-            domain,
-            dtype=bool
-        )
-
-    weights = design["WTMEC2YR"].to_numpy(
-        dtype=float
-    )
-
-    values = design[column].to_numpy(
-        dtype=float
-    )
-
-    eligible &= np.isfinite(values)
-
-    weight_sum = weights[eligible].sum()
-
-    if weight_sum <= 0:
-        raise ValueError(
-            "No positive domain weight."
-        )
-
-    estimate = np.sum(
-        weights[eligible] * values[eligible]
-    ) / weight_sum
-
-    # Records outside the domain contribute zero
-    linearized = np.zeros(len(design))
-
-    linearized[eligible] = (
-        weights[eligible]
-        * (values[eligible] - estimate)
-        / weight_sum
-    )
-
-    variance, full_design_df = taylor_variance(
-        design,
-        linearized
-    )
-
-    # Domain-specific degrees of freedom
-    domain_design = design.loc[
-        eligible,
-        ["SDMVSTRA", "SDMVPSU"]
-    ].drop_duplicates()
-
-    domain_df = (
-        len(domain_design)
-        - domain_design["SDMVSTRA"].nunique()
-    )
-
-    return (
-        estimate,
-        np.sqrt(variance),
-        domain_df,
-        linearized
-    )
-
+survey_frame = build_survey_frame(sample)
+print_survey_summary(survey_frame)
 
 # ------------------------------------------
 # 6. Survey-weighted mean SBP confidence interval
