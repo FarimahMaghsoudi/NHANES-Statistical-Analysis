@@ -1,5 +1,5 @@
-
 numpy
 pandas
 pyreadstat
 matplotlib
+scipy==1.18.1
