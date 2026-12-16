@@ -399,8 +399,8 @@ Phase 3 is currently under development.
 - [ ] Hypothesis testing.
   - [x] Research hypotheses and statistical design.
   - [x] Test statistic and p-value implementation.  
-  - [ ] Age-group hypothesis tests.
-  - [ ] Diabetes-status hypothesis tests.
+  - [x] Age-group hypothesis tests.
+  - [x] Diabetes-status hypothesis tests.
   - [ ] Result tables and visualization.
   - [ ] Pipeline integration.
   - [ ] Automated testing and numerical validation.
