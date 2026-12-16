@@ -298,6 +298,7 @@ The Phase 3 implementation follows a modular architecture to improve readability
 | `src/phase3/confidence_intervals.py` | Confidence interval calculation and visualization |
 | `tests/test_phase3.py` | Automated unit and regression tests |
 | `src/phase3/group_comparisons.py` | Two-group mean comparisons using Welch and survey-weighted Taylor confidence intervals |
+| `tests/test_group_comparisons.py` | Unit and regression tests for two-group statistical inference |
 
 ### Analytical Sample
 
@@ -336,8 +337,9 @@ and age-group mean comparisons.
 
 ### Automated Testing
 
-The project includes 16 automated tests implemented using Python's built-in `unittest` framework.
-
+The project includes 25 automated tests implemented
+using Python's built-in `unittest` framework,
+consisting of 14 unit tests and 11 regression tests.
 The tests cover:
 
 - Weighted mean calculations.
@@ -346,6 +348,12 @@ The tests cover:
 - Survey domain analysis.
 - Analytical sample integrity.
 - Regression checks against established statistical results.
+- Welch mean difference confidence intervals.
+- Survey-weighted mean differences.
+- Unequal sampling weights.
+- Covariance-aware Taylor variance estimation.
+- Survey domain preservation.
+- Regression checks for NHANES age-group comparisons.
 
 Run all tests from the repository root:
 
@@ -386,7 +394,7 @@ Phase 3 is currently under development.
   - [x] Survey-weighted Taylor confidence interval.
   - [x] Result tables and visualization.
   - [x] Pipeline integration.  
-  - [ ] Automated testing and numerical validation.
+  - [x] Automated testing and numerical validation.  
 - [ ] Hypothesis testing.
 - [ ] P-value interpretation.
 - [ ] Bootstrap confidence intervals.
