@@ -269,3 +269,102 @@ Raw data are excluded from version control using `.gitignore`.
 The Phase 2 script reads the original XPT files and reconstructs the analytical sample using the same selection criteria as Phase 1.
 
 The analysis reports, figures, and aggregate statistical outputs document the results of each project phase.
+## Phase 3 — Statistical Inference
+
+Phase 3 extends the descriptive and probability analyses conducted in Phases 1 and 2 through statistical inference using NHANES data.
+
+The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years and older. Both unweighted IID benchmarks and survey-weighted methods are considered, with the latter accounting for the NHANES complex sampling design.
+
+### Completed Analyses
+
+- Analytical sample preparation and validation.
+- Survey-weighted population parameter estimation and unweighted sample benchmarks.
+- Empirical sampling distributions and standard error simulation.
+- Confidence intervals for means and proportions using IID and survey-weighted Taylor linearization methods.
+
+### Modular Architecture
+
+The Phase 3 implementation follows a modular architecture to improve readability, maintainability, reproducibility, and testability.
+
+| Module | Responsibility |
+|---|---|
+| `src/phase3_inference.py` | Main execution pipeline |
+| `src/phase3/config.py` | Central configuration and statistical settings |
+| `src/phase3/data_preparation.py` | Data loading, merging, preprocessing, and validation |
+| `src/phase3/point_estimation.py` | Weighted and unweighted parameter estimation |
+| `src/phase3/sampling_distribution.py` | Sampling simulations, standard errors, and visualization |
+| `src/phase3/survey_utils.py` | Complex survey design and Taylor variance estimation |
+| `src/phase3/confidence_intervals.py` | Confidence interval calculation and visualization |
+| `tests/test_phase3.py` | Automated unit and regression tests |
+
+### Analytical Sample
+
+The analytical sample contains 5,588 eligible adult participants. The full survey design frame contains 11,933 records with valid examination weights and survey design identifiers.
+
+The analysis accounts for:
+
+- Examination sampling weights (`WTMEC2YR`)
+- Survey strata (`SDMVSTRA`)
+- Primary sampling units (`SDMVPSU`)
+- Domain-based Taylor linearization
+
+The analytical sample contains 15 strata and 30 stratum-PSU combinations, corresponding to 15 survey design degrees of freedom.
+
+### Running Phase 3
+
+Install the required Python dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Ensure that the required NHANES source files are available in the `data/raw/` directory.
+
+Run the Phase 3 analysis from the repository root:
+
+```bash
+python src/phase3_inference.py
+```
+
+Numerical results are saved in the `outputs/` directory, while statistical visualizations are saved in the `figures/` directory.
+
+### Automated Testing
+
+The project includes 16 automated tests implemented using Python's built-in `unittest` framework.
+
+The tests cover:
+
+- Weighted mean calculations.
+- Confidence interval construction.
+- Taylor variance estimation.
+- Survey domain analysis.
+- Analytical sample integrity.
+- Regression checks against established statistical results.
+
+Run all tests from the repository root:
+
+```bash
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+The NHANES regression tests require the original source datasets to be available locally.
+
+### Reproducibility
+
+A centralized configuration module controls statistical settings, file paths, and simulation parameters.
+
+Sampling distribution simulations use a fixed random seed of 42 and 5,000 replications for each sample size.
+
+The refactoring process was accompanied by regression tests to verify that previously established numerical results were preserved.
+
+### Statistical Considerations
+
+Unweighted IID analyses are included as educational and comparative benchmarks. Survey-weighted estimates and Taylor standard errors account for the available NHANES sampling design information.
+
+Complete-case selection may introduce additional selection bias, which is not necessarily eliminated by applying the original sampling weights.
+
+High SBP is operationally defined as a mean systolic blood pressure of at least 130 mmHg and should not be interpreted as a clinical diagnosis of hypertension.
+
+### Phase 3 Status
+
+Phase 3 is currently under development. Additional inferential analyses, hypothesis tests, bootstrap confidence intervals, group comparisons, and effect size assessments will be incorporated as the project progresses.
