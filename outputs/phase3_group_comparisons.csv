@@ -1,0 +1,3 @@
+Parameter,Method,Estimate,Standard_Error,Degrees_of_Freedom,Critical_Value,CI_Lower,CI_Upper,Confidence_Level,Unit,N,N_Reference,N_Comparison,CI_Width
+Mean SBP_mean difference (50+ minus 20-49),Unweighted IID Welch,12.665775,0.428832,5552.008732,1.960391,11.825097,13.506454,0.950000,mmHg,5588,2199,3389,1.681357
+Mean SBP_mean difference (50+ minus 20-49),Survey weighted Taylor,12.222917,0.466165,15.000000,2.131450,11.229310,13.216525,0.950000,mmHg,5588,2199,3389,1.987215

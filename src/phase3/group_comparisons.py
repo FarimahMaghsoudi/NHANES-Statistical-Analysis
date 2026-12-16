@@ -2,15 +2,29 @@
 """Two-group statistical comparisons for Phase 3.4."""
 
 import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
 
 from scipy import stats
 
-from .config import ALPHA
+from .config import (
+    ALPHA,
+    CONFIDENCE_LEVEL,
+    MIN_AGE,
+    AGE_THRESHOLD,
+    OUTPUT_DIR,
+    FIGURES_DIR,
+    create_output_directories,
+)
+
 from .confidence_intervals import make_ci_result
+
 from .survey_utils import (
+    build_survey_frame,
     survey_mean_taylor,
     taylor_variance,
 )
+
 
 def welch_mean_difference_ci(
     sample,
@@ -175,3 +189,132 @@ def survey_mean_difference_ci(
 
     return result
 
+
+def calculate_group_comparisons(sample, design):
+    """Calculate IID and survey-weighted age-group comparisons."""
+
+    reference_group = f"{MIN_AGE}-{AGE_THRESHOLD - 1}"
+    comparison_group = f"{AGE_THRESHOLD}+"
+
+    comparison_settings = {
+        "value_column": "SBP_mean",
+        "group_column": "Age_Group",
+        "reference_group": reference_group,
+        "comparison_group": comparison_group,
+    }
+
+    results = [
+        welch_mean_difference_ci(
+            sample,
+            **comparison_settings,
+        ),
+        survey_mean_difference_ci(
+            design,
+            **comparison_settings,
+        ),
+    ]
+
+    summary = pd.DataFrame(results)
+
+    summary["CI_Width"] = (
+        summary["CI_Upper"] - summary["CI_Lower"]
+    )
+
+    return summary
+
+
+def plot_group_comparisons(summary):
+    """Visualize confidence intervals for the age-group difference."""
+
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+
+    colors = {
+        "Unweighted IID Welch": "gray",
+        "Survey weighted Taylor": "steelblue",
+    }
+
+    for position, row in enumerate(
+        summary.itertuples(index=False)
+    ):
+        lower_error = row.Estimate - row.CI_Lower
+        upper_error = row.CI_Upper - row.Estimate
+
+        ax.errorbar(
+            row.Estimate,
+            position,
+            xerr=[[lower_error], [upper_error]],
+            fmt="o",
+            color=colors.get(row.Method, "black"),
+            capsize=6,
+            markersize=7,
+            linewidth=2,
+        )
+
+    ax.axvline(
+        x=0,
+        color="black",
+        linestyle="--",
+        alpha=0.6,
+    )
+
+    ax.set_yticks(range(len(summary)))
+    ax.set_yticklabels(summary["Method"])
+    ax.invert_yaxis()
+
+    ax.set_xlabel(
+        "Difference in Mean SBP (mmHg)"
+    )
+
+    ax.set_title(
+        f"Age-group Comparison: "
+        f"{CONFIDENCE_LEVEL:.0%} Confidence Intervals"
+    )
+
+    ax.grid(axis="x", alpha=0.3)
+
+    fig.tight_layout()
+
+    fig.savefig(
+        FIGURES_DIR / "phase3_group_comparisons.png",
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+
+
+def run_group_comparisons(sample):
+    """Run, visualize, and save Phase 3.4 results."""
+
+    create_output_directories()
+
+    print("\n" + "=" * 50)
+    print("PHASE 3.4 - TWO-GROUP COMPARISONS")
+    print("=" * 50)
+
+    design = build_survey_frame(sample)
+
+    summary = calculate_group_comparisons(
+        sample,
+        design,
+    )
+
+    output_file = (
+        OUTPUT_DIR / "phase3_group_comparisons.csv"
+    )
+
+    summary.to_csv(
+        output_file,
+        index=False,
+        float_format="%.6f",
+    )
+
+    plot_group_comparisons(summary)
+
+    print("\nTWO-GROUP COMPARISON SUMMARY")
+    print(summary.round(6).to_string(index=False))
+
+    print(f"\nResults saved to: {output_file}")
+    print("\nPhase 3.4 analysis completed successfully.")
+
+    return summary
