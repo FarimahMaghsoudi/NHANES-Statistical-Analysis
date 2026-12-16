@@ -281,6 +281,7 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
 - Survey-weighted population parameter estimation and unweighted sample benchmarks.
 - Empirical sampling distributions and standard error simulation.
 - Confidence intervals for means and proportions using IID and survey-weighted Taylor linearization methods.
+- Age-group mean difference confidence intervals using Welch's method and survey-weighted Taylor linearization.
 
 ### Modular Architecture
 
@@ -328,6 +329,10 @@ python src/phase3_inference.py
 ```
 
 Numerical results are saved in the `outputs/` directory, while statistical visualizations are saved in the `figures/` directory.
+The current pipeline automatically performs analytical
+sample preparation, point estimation, sampling
+distribution simulations, confidence interval estimation,
+and age-group mean comparisons.
 
 ### Automated Testing
 
@@ -380,7 +385,7 @@ Phase 3 is currently under development.
   - [x] Unweighted Welch confidence interval.
   - [x] Survey-weighted Taylor confidence interval.
   - [x] Result tables and visualization.
-  - [ ] Pipeline integration.
+  - [x] Pipeline integration.  
   - [ ] Automated testing and numerical validation.
 - [ ] Hypothesis testing.
 - [ ] P-value interpretation.
