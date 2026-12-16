@@ -396,6 +396,13 @@ Phase 3 is currently under development.
   - [x] Pipeline integration.
   - [x] Automated testing and numerical validation. 
 - [ ] Hypothesis testing.
+  - [x] Research hypotheses and statistical design.
+  - [ ] Test statistic and p-value implementation.
+  - [ ] Age-group hypothesis tests.
+  - [ ] Diabetes-status hypothesis tests.
+  - [ ] Result tables and visualization.
+  - [ ] Pipeline integration.
+  - [ ] Automated testing and numerical validation.
 - [ ] P-value interpretation.
 - [ ] Bootstrap confidence intervals.
 - [ ] Analysis of variance.

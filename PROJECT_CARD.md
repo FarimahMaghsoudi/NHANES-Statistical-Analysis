@@ -147,3 +147,43 @@ through regression analysis in Phase 4.
 
 Statistical significance must be distinguished from
 practical and clinical importance.
+
+
+### 12.5. Hypothesis Testing
+
+Phase 3 investigates two primary statistical
+hypotheses concerning mean systolic blood pressure.
+
+#### Hypothesis 1: Age-group Difference
+
+- Outcome: Mean systolic blood pressure.
+- Reference group: Adults aged 20–49 years.
+- Comparison group: Adults aged 50 years or older.
+- H0: The population mean SBP difference is zero.
+- H1: The population mean SBP difference is nonzero.
+
+#### Hypothesis 2: Diabetes-status Difference
+
+- Outcome: Mean systolic blood pressure.
+- Reference group: Participants without diagnosed diabetes.
+- Comparison group: Participants with diagnosed diabetes.
+- H0: The population mean SBP difference is zero.
+- H1: The population mean SBP difference is nonzero.
+
+#### Statistical Testing Strategy
+
+- Two-sided hypothesis tests.
+- Nominal significance level: alpha = 0.05 per test.
+- Unweighted benchmark: Welch's two-sample t-test.
+- Primary inference: Survey-weighted Wald t-test
+  using Taylor-linearized standard errors.
+
+Both comparisons represent crude, unadjusted
+associations.
+
+Statistical significance does not establish
+causality or clinical importance.
+
+Smoking-related differences across three groups
+will be examined separately through analysis
+of variance in Phase 3.
