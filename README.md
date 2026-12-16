@@ -388,13 +388,13 @@ Phase 3 is currently under development.
 - [x] Parameters and point estimation.
 - [x] Sampling distributions and standard errors.
 - [x] Confidence intervals for individual parameters.
-- [ ] Two-group comparisons.
+- [x] Two-group comparisons.
   - [x] Statistical design.
   - [x] Unweighted Welch confidence interval.
   - [x] Survey-weighted Taylor confidence interval.
   - [x] Result tables and visualization.
-  - [x] Pipeline integration.  
-  - [x] Automated testing and numerical validation.  
+  - [x] Pipeline integration.
+  - [x] Automated testing and numerical validation. 
 - [ ] Hypothesis testing.
 - [ ] P-value interpretation.
 - [ ] Bootstrap confidence intervals.
