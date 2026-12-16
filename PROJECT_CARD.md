@@ -1,7 +1,6 @@
 # PROJECT_CARD — Route A: NHANES 2021–2023
 
-**Status:** Phase 1 completed; Phase 2 analyses completed and under final review. Topic approval status to be confirmed.
-
+**Status:** Phases 1 and 2 analyses completed. Phase 3 statistical inference is in progress. Modular refactoring and baseline regression testing have been completed. Topic approval status to be confirmed.
 ## 1. Dataset and selected files
 - **Path:** A — CDC/NCHS National Health and Nutrition Examination Survey (NHANES), August 2021–August 2023.
 - **Public-use data files:** `DEMO_L.xpt` (demographics and sampling design), `BMX_L.xpt` (body measures), `SMQ_L.xpt` (cigarette smoking), `DIQ_L.xpt` (diabetes questionnaire), `BPXO_L.xpt` (oscillometric blood pressure).
@@ -85,3 +84,66 @@ Age and smoking status may be used for subgroup comparisons. BMI and SBP will be
 Initial empirical probabilities are calculated using the unweighted analytical sample. Survey-weighted probabilities will be examined separately to illustrate the effect of NHANES sampling weights.
 
 The probability analysis is descriptive and exploratory. Formal hypothesis testing and regression analysis are reserved for later phases.
+
+
+## 12. Phase 3: Sampling, Estimation, and Statistical Inference
+
+### 12.1. Population Parameters
+
+The main population parameters considered in Phase 3
+are:
+
+- Mean systolic blood pressure among eligible adults.
+- Proportion of adults with mean SBP of at least
+  130 mmHg.
+- Differences in mean SBP between relevant
+  population subgroups.
+
+SBP remains the primary quantitative outcome.
+
+### 12.2. Statistical Inference Strategy
+
+Two complementary approaches are considered:
+
+- Unweighted IID analyses as educational benchmarks.
+- Survey-weighted inference accounting for examination
+  weights, strata, and primary sampling units.
+
+Taylor linearization is used to estimate sampling
+variability under the complex survey design.
+
+The default confidence level is 95%.
+
+### 12.3. Two-Group Comparisons
+
+The initial comparison considers two predefined age
+groups:
+
+- Reference group: adults aged 20–49 years.
+- Comparison group: adults aged 50 years or older.
+
+The parameter of interest is the difference in mean
+SBP between the older and younger groups, expressed
+in mmHg.
+
+Welch confidence intervals are used for the unweighted
+benchmark. Survey-weighted confidence intervals are
+constructed using Taylor linearization of the mean
+difference.
+
+The two age groups contain distinct participants.
+However, their survey-weighted estimates may be
+correlated because they share the same sampling
+design.
+
+### 12.4. Interpretation Scope
+
+Phase 3 group comparisons represent crude,
+unadjusted associations.
+
+Adjusted associations involving age, BMI, smoking
+status, diagnosed diabetes, and sex will be examined
+through regression analysis in Phase 4.
+
+Statistical significance must be distinguished from
+practical and clinical importance.

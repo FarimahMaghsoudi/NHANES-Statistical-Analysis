@@ -296,6 +296,7 @@ The Phase 3 implementation follows a modular architecture to improve readability
 | `src/phase3/survey_utils.py` | Complex survey design and Taylor variance estimation |
 | `src/phase3/confidence_intervals.py` | Confidence interval calculation and visualization |
 | `tests/test_phase3.py` | Automated unit and regression tests |
+| `src/phase3/group_comparisons.py` | Two-group mean comparisons using Welch and survey-weighted Taylor confidence intervals |
 
 ### Analytical Sample
 
@@ -365,6 +366,34 @@ Complete-case selection may introduce additional selection bias, which is not ne
 
 High SBP is operationally defined as a mean systolic blood pressure of at least 130 mmHg and should not be interpreted as a clinical diagnosis of hypertension.
 
+
 ### Phase 3 Status
 
-Phase 3 is currently under development. Additional inferential analyses, hypothesis tests, bootstrap confidence intervals, group comparisons, and effect size assessments will be incorporated as the project progresses.
+Phase 3 is currently under development.
+
+- [x] Analytical sample preparation.
+- [x] Parameters and point estimation.
+- [x] Sampling distributions and standard errors.
+- [x] Confidence intervals for individual parameters.
+- [ ] Two-group comparisons.
+  - [x] Statistical design.
+  - [x] Unweighted Welch confidence interval.
+  - [x] Survey-weighted Taylor confidence interval.
+  - [ ] Result tables and visualization.
+  - [ ] Pipeline integration.
+  - [ ] Automated testing and numerical validation.
+- [ ] Hypothesis testing.
+- [ ] P-value interpretation.
+- [ ] Bootstrap confidence intervals.
+- [ ] Analysis of variance.
+- [ ] Effect size and practical significance.
+- [ ] Final Phase 3 report.
+### Phase 3 Report
+
+The ongoing statistical analysis, methodological
+explanations, numerical results, and interpretations
+are documented in:
+
+[Phase 3 Draft Report](reports/phase3_draft.md)
+
+The final report will be provided as `reports/phase3.pdf`.
