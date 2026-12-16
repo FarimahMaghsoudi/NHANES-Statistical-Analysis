@@ -299,6 +299,7 @@ The Phase 3 implementation follows a modular architecture to improve readability
 | `tests/test_phase3.py` | Automated unit and regression tests |
 | `src/phase3/group_comparisons.py` | Two-group mean comparisons using Welch and survey-weighted Taylor confidence intervals |
 | `tests/test_group_comparisons.py` | Unit and regression tests for two-group statistical inference |
+| `src/phase3/hypothesis_testing.py` | Two-sided hypothesis tests, test statistics, p-values, and statistical decisions |
 
 ### Analytical Sample
 
@@ -397,7 +398,7 @@ Phase 3 is currently under development.
   - [x] Automated testing and numerical validation. 
 - [ ] Hypothesis testing.
   - [x] Research hypotheses and statistical design.
-  - [ ] Test statistic and p-value implementation.
+  - [x] Test statistic and p-value implementation.  
   - [ ] Age-group hypothesis tests.
   - [ ] Diabetes-status hypothesis tests.
   - [ ] Result tables and visualization.
