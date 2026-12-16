@@ -379,7 +379,7 @@ Phase 3 is currently under development.
   - [x] Statistical design.
   - [x] Unweighted Welch confidence interval.
   - [x] Survey-weighted Taylor confidence interval.
-  - [ ] Result tables and visualization.
+  - [x] Result tables and visualization.
   - [ ] Pipeline integration.
   - [ ] Automated testing and numerical validation.
 - [ ] Hypothesis testing.
