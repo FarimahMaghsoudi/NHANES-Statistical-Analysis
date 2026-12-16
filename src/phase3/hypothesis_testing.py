@@ -3,19 +3,26 @@
 
 import numpy as np
 import pandas as pd
+import matplotlib.pyplot as plt
 
 from scipy import stats
 
 from .config import (
     ALPHA,
+    CONFIDENCE_LEVEL,
     MIN_AGE,
     AGE_THRESHOLD,
+    OUTPUT_DIR,
+    FIGURES_DIR,
+    create_output_directories,
 )
 
 from .group_comparisons import (
     welch_mean_difference_ci,
     survey_mean_difference_ci,
 )
+
+from .survey_utils import build_survey_frame
 
 
 def make_hypothesis_test_result(
@@ -188,5 +195,225 @@ def calculate_hypothesis_tests(sample, design):
         summary["CI_Upper"]
         - summary["CI_Lower"]
     )
+
+    return summary
+
+
+def plot_hypothesis_tests(summary):
+    """Visualize mean differences and their confidence intervals."""
+
+    fig, ax = plt.subplots(figsize=(10, 4.5))
+
+    colors = {
+        "Welch t-test": "gray",
+        "Survey weighted Wald t-test": "steelblue",
+    }
+
+    labels = []
+
+    for position, row in enumerate(
+        summary.itertuples(index=False)
+    ):
+        lower_error = row.Estimate - row.CI_Lower
+        upper_error = row.CI_Upper - row.Estimate
+
+        ax.errorbar(
+            row.Estimate,
+            position,
+            xerr=[[lower_error], [upper_error]],
+            fmt="o",
+            color=colors.get(row.Test_Method, "black"),
+            capsize=6,
+            markersize=7,
+            linewidth=2,
+        )
+
+        labels.append(
+            f"{row.Hypothesis}\n{row.Test_Method}"
+        )
+
+    ax.axvline(
+        x=0,
+        color="black",
+        linestyle="--",
+        alpha=0.6,
+    )
+
+    ax.set_yticks(range(len(summary)))
+    ax.set_yticklabels(labels)
+
+    ax.set_ylim(len(summary) - 0.5, -0.5)
+
+    ax.set_xlabel(
+        "Difference in Mean SBP (mmHg)"
+    )
+
+    ax.set_title(
+        f"Hypothesis Tests: "
+        f"{CONFIDENCE_LEVEL:.0%} Confidence Intervals"
+    )
+
+    ax.grid(axis="x", alpha=0.3)
+
+    fig.tight_layout()
+
+    fig.savefig(
+        FIGURES_DIR / "phase3_hypothesis_tests.png",
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+
+
+
+def plot_hypothesis_pvalues(summary):
+    """Visualize hypothesis test p-values on a logarithmic scale."""
+
+    fig, ax = plt.subplots(figsize=(10, 4.5))
+
+    colors = {
+        "Welch t-test": "gray",
+        "Survey weighted Wald t-test": "steelblue",
+    }
+
+    p_values = summary["P_Value"].to_numpy(dtype=float)
+
+    if (
+        not np.isfinite(p_values).all()
+        or np.any(p_values < 0)
+        or np.any(p_values > 1)
+    ):
+        raise ValueError("Invalid p-values.")
+
+    minimum_positive = np.nextafter(0.0, 1.0)
+
+    transformed_pvalues = -np.log10(
+        np.clip(p_values, minimum_positive, 1.0)
+    )
+
+    labels = [
+        f"{row.Hypothesis}\n{row.Test_Method}"
+        for row in summary.itertuples(index=False)
+    ]
+
+    bar_colors = [
+        colors.get(method, "black")
+        for method in summary["Test_Method"]
+    ]
+
+    bars = ax.barh(
+        range(len(summary)),
+        transformed_pvalues,
+        color=bar_colors,
+    )
+
+    pvalue_labels = [
+        f"{p:.2e}" if p > 0 else "Underflow"
+        for p in p_values
+    ]
+
+    ax.bar_label(
+        bars,
+        labels=pvalue_labels,
+        padding=5,
+        fontsize=9,
+    )
+
+    ax.set_xlim(
+        0,
+        max(
+            transformed_pvalues.max(),
+            -np.log10(ALPHA),
+        ) * 1.20,
+    )
+
+    ax.axvline(
+        x=-np.log10(ALPHA),
+        color="firebrick",
+        linestyle="--",
+        linewidth=1.5,
+        label=f"Significance threshold (alpha = {ALPHA})",
+    )
+
+    ax.set_yticks(range(len(summary)))
+    ax.set_yticklabels(labels)
+
+    ax.invert_yaxis()
+
+    ax.set_xlabel("-log10(p-value)")
+
+    ax.set_title("Comparison of Hypothesis Test P-values")
+
+    ax.grid(axis="x", alpha=0.3)
+
+    ax.legend(loc="lower right")
+
+    fig.tight_layout()
+
+    fig.savefig(
+        FIGURES_DIR / "phase3_hypothesis_pvalues.png",
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+
+
+def run_hypothesis_tests(sample):
+    """Run, save, and visualize Phase 3.5 hypothesis tests."""
+
+    create_output_directories()
+
+    print("\n" + "=" * 50)
+    print("PHASE 3.5 - HYPOTHESIS TESTING")
+    print("=" * 50)
+
+    design = build_survey_frame(sample)
+
+    summary = calculate_hypothesis_tests(
+        sample,
+        design,
+    )
+
+    output_file = (
+        OUTPUT_DIR / "phase3_hypothesis_tests.csv"
+    )
+
+    summary.to_csv(
+        output_file,
+        index=False,
+        float_format="%.15g",
+    )
+
+    plot_hypothesis_tests(summary)
+
+    plot_hypothesis_pvalues(summary)
+
+    display_columns = [
+        "Hypothesis",
+        "Test_Method",
+        "Estimate",
+        "Standard_Error",
+        "Degrees_of_Freedom",
+        "Test_Statistic",
+        "P_Value",
+        "CI_Lower",
+        "CI_Upper",
+        "Decision",
+    ]
+
+    print("\nHYPOTHESIS TEST SUMMARY")
+
+    print(
+        summary[display_columns].to_string(
+            index=False,
+            float_format=lambda x: f"{x:.8g}",
+        )
+    )
+
+    print(f"\nResults saved to: {output_file}")
+
+    print("\nPhase 3.5 analysis completed successfully.")
 
     return summary
