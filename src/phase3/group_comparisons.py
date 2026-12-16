@@ -226,8 +226,7 @@ def calculate_group_comparisons(sample, design):
 def plot_group_comparisons(summary):
     """Visualize confidence intervals for the age-group difference."""
 
-    fig, ax = plt.subplots(figsize=(8, 4.5))
-
+    fig, ax = plt.subplots(figsize=(8, 3))
     colors = {
         "Unweighted IID Welch": "gray",
         "Survey weighted Taylor": "steelblue",
@@ -259,10 +258,10 @@ def plot_group_comparisons(summary):
 
     ax.set_yticks(range(len(summary)))
     ax.set_yticklabels(summary["Method"])
-    ax.invert_yaxis()
+    ax.set_ylim(len(summary) - 0.5, -0.5)
 
     ax.set_xlabel(
-        "Difference in Mean SBP (mmHg)"
+    "Mean SBP Difference (Age 50+ minus Age 20-49), mmHg"
     )
 
     ax.set_title(
