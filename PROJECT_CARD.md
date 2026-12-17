@@ -187,3 +187,29 @@ causality or clinical importance.
 Smoking-related differences across three groups
 will be examined separately through analysis
 of variance in Phase 3.
+
+
+### Multiple Testing Policy
+
+- Primary hypothesis family:
+  - Survey-weighted age-group SBP comparison.
+  - Survey-weighted diabetes-status SBP comparison.
+
+- Family size: 2.
+
+- Family-wise significance level: 0.05.
+
+- Correction method: Holm-Bonferroni.
+
+- Unweighted IID Welch tests are educational benchmarks
+  and are excluded from the primary correction family.
+
+- Original and adjusted p-values are reported separately.
+
+- Multiple testing correction is reported as a
+  supplementary sensitivity analysis introduced after
+  the initial hypothesis testing results were obtained.
+
+- The correction applies only to the two specified
+  primary survey hypotheses and does not imply
+  study-wide control of the family-wise error rate.

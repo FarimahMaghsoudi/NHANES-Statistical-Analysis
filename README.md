@@ -372,6 +372,9 @@ The tests cover:
 - Regression checks for age and diabetes hypothesis tests.
 - Consistency between hypothesis tests and confidence intervals.
 - Preservation of very small p-values during CSV export.
+- Holm-Bonferroni adjustment for the two primary
+  survey-weighted hypothesis tests, with original
+  and adjusted p-values reported separately.
 
 Run all tests from the repository root:
 
@@ -423,7 +426,7 @@ Phase 3 is currently under development.
   - [x] Automated testing and numerical validation.
 - [ ] P-value interpretation.
   - [x] Statistical interpretation of p-values.
-  - [ ] Multiple testing correction.
+  - [x] Multiple testing correction.
   - [ ] Numerical validation of adjusted p-values.
   - [ ] Final documentation and interpretation.
 - [ ] Bootstrap confidence intervals.
