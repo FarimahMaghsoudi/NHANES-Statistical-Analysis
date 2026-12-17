@@ -435,7 +435,7 @@ Phase 3 is currently under development.
   - [x] Statistical interpretation of p-values.
   - [x] Multiple testing correction.
   - [x] Numerical validation of adjusted p-values.
-  - [ ] Final documentation and interpretation.
+  - [x] Final documentation and interpretation.
 - [ ] Bootstrap confidence intervals.
 - [ ] Analysis of variance.
 - [ ] Effect size and practical significance.
