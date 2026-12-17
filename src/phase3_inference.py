@@ -6,7 +6,7 @@ from phase3.point_estimation import run_point_estimation
 from phase3.sampling_distribution import run_sampling_distribution
 from phase3.confidence_intervals import run_confidence_intervals
 from phase3.group_comparisons import run_group_comparisons
-
+from phase3.hypothesis_testing import run_hypothesis_tests
 
 
 def main():
@@ -23,6 +23,8 @@ def main():
     run_confidence_intervals(sample, point_estimates)
 
     run_group_comparisons(sample)
+
+    run_hypothesis_tests(sample)
 
 
 if __name__ == "__main__":
