@@ -151,6 +151,158 @@ def test_mean_difference(
     return results
 
 
+def holm_adjust_pvalues(p_values):
+    """Adjust p-values using the Holm-Bonferroni procedure."""
+
+    p_values = np.asarray(p_values, dtype=float)
+
+    if p_values.ndim != 1:
+        raise ValueError("P-values must be one-dimensional.")
+
+    if p_values.size == 0:
+        raise ValueError("At least one p-value is required.")
+
+    if (
+        not np.isfinite(p_values).all()
+        or np.any(p_values < 0)
+        or np.any(p_values > 1)
+    ):
+        raise ValueError(
+            "P-values must be finite and between 0 and 1."
+        )
+
+    number_of_tests = p_values.size
+
+    sorted_indices = np.argsort(
+        p_values,
+        kind="stable",
+    )
+
+    sorted_pvalues = p_values[sorted_indices]
+
+    multipliers = np.arange(
+        number_of_tests,
+        0,
+        -1,
+    )
+
+    adjusted_sorted_pvalues = (
+        sorted_pvalues * multipliers
+    )
+
+    adjusted_sorted_pvalues = np.maximum.accumulate(
+        adjusted_sorted_pvalues
+    )
+
+    adjusted_sorted_pvalues = np.clip(
+        adjusted_sorted_pvalues,
+        0.0,
+        1.0,
+    )
+
+    adjusted_pvalues = np.empty_like(
+        adjusted_sorted_pvalues
+    )
+
+    adjusted_pvalues[sorted_indices] = (
+        adjusted_sorted_pvalues
+    )
+
+    return adjusted_pvalues
+
+
+def apply_multiple_testing_correction(summary):
+    """Apply Holm correction to the primary survey hypotheses."""
+
+    result = summary.copy()
+
+    primary_mask = result["Test_Method"].eq(
+        "Survey weighted Wald t-test"
+    )
+
+    primary_results = result.loc[primary_mask]
+
+    if primary_results.empty:
+        raise ValueError(
+            "No primary survey hypothesis tests were found."
+        )
+
+    if primary_results["Hypothesis"].duplicated().any():
+        raise ValueError(
+            "Duplicate primary hypotheses were found."
+        )
+
+    adjusted_pvalues = holm_adjust_pvalues(
+        primary_results["P_Value"].to_numpy(
+            dtype=float
+        )
+    )
+
+    result["Multiple_Testing_Family"] = (
+        "Not included"
+    )
+
+    result["Correction_Method"] = "Not applied"
+
+    result["Family_Size"] = pd.Series(
+        pd.NA,
+        index=result.index,
+        dtype="Int64",
+    )
+
+    result["Adjusted_P_Value"] = np.nan
+
+    result["Adjusted_Reject_H0"] = pd.Series(
+        pd.NA,
+        index=result.index,
+        dtype="boolean",
+    )
+
+    result["Adjusted_Decision"] = (
+        "Not applicable"
+    )
+
+    result.loc[
+        primary_mask,
+        "Multiple_Testing_Family",
+    ] = "Primary survey hypotheses"
+
+    result.loc[
+        primary_mask,
+        "Correction_Method",
+    ] = "Holm-Bonferroni"
+
+    result.loc[
+        primary_mask,
+        "Family_Size",
+    ] = len(primary_results)
+
+    result.loc[
+        primary_mask,
+        "Adjusted_P_Value",
+    ] = adjusted_pvalues
+
+    adjusted_rejections = (
+        adjusted_pvalues < ALPHA
+    )
+
+    result.loc[
+        primary_mask,
+        "Adjusted_Reject_H0",
+    ] = adjusted_rejections
+
+    result.loc[
+        primary_mask,
+        "Adjusted_Decision",
+    ] = np.where(
+        adjusted_rejections,
+        "Reject H0",
+        "Fail to reject H0",
+    )
+
+    return result
+
+
 def calculate_hypothesis_tests(sample, design):
     """Calculate the predefined Phase 3 hypothesis tests."""
 
@@ -196,8 +348,11 @@ def calculate_hypothesis_tests(sample, design):
         - summary["CI_Lower"]
     )
 
-    return summary
+    summary = apply_multiple_testing_correction(
+        summary
+    )
 
+    return summary
 
 def plot_hypothesis_tests(summary):
     """Visualize mean differences and their confidence intervals."""
@@ -411,6 +566,34 @@ def run_hypothesis_tests(sample):
             float_format=lambda x: f"{x:.8g}",
         )
     )
+
+
+    primary_summary = summary.loc[
+        summary["Correction_Method"].eq(
+            "Holm-Bonferroni"
+        )
+    ]
+
+    correction_columns = [
+        "Hypothesis",
+        "Test_Method",
+        "Family_Size",
+        "P_Value",
+        "Adjusted_P_Value",
+        "Adjusted_Decision",
+    ]
+
+    print("\nMULTIPLE TESTING CORRECTION")
+
+    print(
+        primary_summary[
+            correction_columns
+        ].to_string(
+            index=False,
+            float_format=lambda x: f"{x:.8g}",
+        )
+    )
+
 
     print(f"\nResults saved to: {output_file}")
 
