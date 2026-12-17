@@ -437,6 +437,13 @@ Phase 3 is currently under development.
   - [x] Numerical validation of adjusted p-values.
   - [x] Final documentation and interpretation.
 - [ ] Bootstrap confidence intervals.
+  - [x] Statistical design and parameter selection.
+  - [ ] IID and survey bootstrap implementation.
+  - [ ] Confidence interval estimation and comparison.
+  - [ ] Result tables and visualization.
+  - [ ] Pipeline integration.
+  - [ ] Automated testing and numerical validation.
+  - [ ] Final documentation and interpretation.
 - [ ] Analysis of variance.
 - [ ] Effect size and practical significance.
 - [ ] Final Phase 3 report.

@@ -213,3 +213,50 @@ of variance in Phase 3.
 - The correction applies only to the two specified
   primary survey hypotheses and does not imply
   study-wide control of the family-wise error rate.
+
+
+### Bootstrap Confidence Intervals
+
+- Primary statistic: median systolic blood pressure (SBP).
+
+- Benchmark statistic: mean systolic blood pressure (SBP).
+
+- Analytical population: adults aged 20 years and older
+  included in the established complete-case analytical sample.
+
+- Bootstrap replications: 5000.
+
+- Random seed: 42.
+
+- Confidence level: 95%.
+
+- IID bootstrap:
+  - Individual-level resampling with replacement.
+  - Educational benchmark only.
+
+- Complex survey bootstrap:
+  - Stratified PSU-level resampling.
+  - Rao-Wu rescaled bootstrap under a first-stage
+    with-replacement approximation.
+  - Preserve the full survey design frame.
+  - Apply the established analytical domain.
+  - Use MEC examination sampling weights.
+
+- Primary confidence interval method:
+  Bootstrap percentile intervals.
+
+- Additional diagnostics:
+  Bootstrap standard error and estimated bootstrap bias.
+
+- Standard comparison methods:
+  - Order-statistic confidence intervals for the IID median.
+  - Student's t confidence intervals for the IID mean.
+  - Taylor linearization confidence intervals for
+    the survey-weighted mean.
+
+- Survey bootstrap is a supplementary design-aware
+  approximation and does not reconstruct the complete
+  original NHANES sampling and weighting procedure.
+
+- Taylor linearization remains the primary variance
+  estimation benchmark for the survey-weighted mean.
