@@ -304,6 +304,7 @@ The Phase 3 implementation follows a modular architecture to improve readability
 | `tests/test_group_comparisons.py` | Unit and regression tests for two-group statistical inference |
 | `src/phase3/hypothesis_testing.py` | Two-sided hypothesis tests, test statistics, p-values, and statistical decisions |
 | `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing, Holm-Bonferroni correction, and CSV p-value precision |
+| `src/phase3/bootstrap.py` | IID bootstrap, weighted median estimation, and stratified PSU-level survey bootstrap |
 
 ### Analytical Sample
 
@@ -439,7 +440,7 @@ Phase 3 is currently under development.
 - [ ] Bootstrap confidence intervals.
   - [x] Statistical design and parameter selection.
   - [ ] IID and survey bootstrap implementation.
-  - [ ] Confidence interval estimation and comparison.
+  - [x] Confidence interval estimation and comparison.
   - [ ] Result tables and visualization.
   - [ ] Pipeline integration.
   - [ ] Automated testing and numerical validation.
