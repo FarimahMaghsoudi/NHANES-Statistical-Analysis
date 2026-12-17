@@ -303,7 +303,7 @@ The Phase 3 implementation follows a modular architecture to improve readability
 | `src/phase3/group_comparisons.py` | Two-group mean comparisons using Welch and survey-weighted Taylor confidence intervals |
 | `tests/test_group_comparisons.py` | Unit and regression tests for two-group statistical inference |
 | `src/phase3/hypothesis_testing.py` | Two-sided hypothesis tests, test statistics, p-values, and statistical decisions |
-| `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing and p-value precision |
+| `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing, Holm-Bonferroni correction, and CSV p-value precision |
 
 ### Analytical Sample
 
@@ -347,9 +347,9 @@ generated automatically.
 
 ### Automated Testing
 
-The project includes 37 automated tests implemented
+The project includes 47 automated tests implemented
 using Python's built-in `unittest` framework,
-consisting of 23 unit tests and 14 regression tests.
+consisting of 31 unit tests and 16 regression tests.
 The tests cover:
 
 - Weighted mean calculations.
@@ -375,7 +375,14 @@ The tests cover:
 - Holm-Bonferroni adjustment for the two primary
   survey-weighted hypothesis tests, with original
   and adjusted p-values reported separately.
-
+- Numerical correctness of Holm-Bonferroni adjustment.
+- Preservation of original hypothesis order.
+- Monotonicity and boundary behavior of adjusted p-values.
+- Validation of invalid and tied p-values.
+- Selection of the primary survey hypothesis family.
+- Preservation of original unadjusted test results.
+- Regression checks for Holm-adjusted NHANES p-values.
+- Preservation of adjusted p-value precision during CSV export.
 Run all tests from the repository root:
 
 ```bash
@@ -427,7 +434,7 @@ Phase 3 is currently under development.
 - [ ] P-value interpretation.
   - [x] Statistical interpretation of p-values.
   - [x] Multiple testing correction.
-  - [ ] Numerical validation of adjusted p-values.
+  - [x] Numerical validation of adjusted p-values.
   - [ ] Final documentation and interpretation.
 - [ ] Bootstrap confidence intervals.
 - [ ] Analysis of variance.
