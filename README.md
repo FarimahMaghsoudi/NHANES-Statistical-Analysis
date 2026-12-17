@@ -303,6 +303,7 @@ The Phase 3 implementation follows a modular architecture to improve readability
 | `src/phase3/group_comparisons.py` | Two-group mean comparisons using Welch and survey-weighted Taylor confidence intervals |
 | `tests/test_group_comparisons.py` | Unit and regression tests for two-group statistical inference |
 | `src/phase3/hypothesis_testing.py` | Two-sided hypothesis tests, test statistics, p-values, and statistical decisions |
+| `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing and p-value precision |
 
 ### Analytical Sample
 
@@ -346,9 +347,9 @@ generated automatically.
 
 ### Automated Testing
 
-The project includes 25 automated tests implemented
+The project includes 37 automated tests implemented
 using Python's built-in `unittest` framework,
-consisting of 14 unit tests and 11 regression tests.
+consisting of 23 unit tests and 14 regression tests.
 The tests cover:
 
 - Weighted mean calculations.
@@ -363,6 +364,14 @@ The tests cover:
 - Covariance-aware Taylor variance estimation.
 - Survey domain preservation.
 - Regression checks for NHANES age-group comparisons.
+- Two-sided hypothesis test statistics and p-values.
+- Significant and non-significant test decisions.
+- Nonzero null hypotheses and two-sided symmetry.
+- Invalid hypothesis testing inputs.
+- Preservation of original confidence interval results.
+- Regression checks for age and diabetes hypothesis tests.
+- Consistency between hypothesis tests and confidence intervals.
+- Preservation of very small p-values during CSV export.
 
 Run all tests from the repository root:
 
@@ -411,7 +420,7 @@ Phase 3 is currently under development.
   - [x] Diabetes-status hypothesis tests.
   - [x] Result tables and visualization.
   - [x] Pipeline integration.
-  - [ ] Automated testing and numerical validation.
+  - [x] Automated testing and numerical validation.
 - [ ] P-value interpretation.
 - [ ] Bootstrap confidence intervals.
 - [ ] Analysis of variance.
