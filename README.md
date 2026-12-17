@@ -282,6 +282,9 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
 - Empirical sampling distributions and standard error simulation.
 - Confidence intervals for means and proportions using IID and survey-weighted Taylor linearization methods.
 - Age-group mean difference confidence intervals using Welch's method and survey-weighted Taylor linearization.
+- Two-sided hypothesis tests for age-group and
+  diabetes-status differences in mean SBP using
+  Welch's t-test and survey-weighted Wald t-tests.
 
 ### Modular Architecture
 
@@ -334,7 +337,12 @@ Numerical results are saved in the `outputs/` directory, while statistical visua
 The current pipeline automatically performs analytical
 sample preparation, point estimation, sampling
 distribution simulations, confidence interval estimation,
-and age-group mean comparisons.
+age-group mean comparisons, and hypothesis testing
+for age-group and diabetes-status differences in
+mean systolic blood pressure.
+
+All associated statistical tables and figures are
+generated automatically.
 
 ### Automated Testing
 
@@ -402,7 +410,7 @@ Phase 3 is currently under development.
   - [x] Age-group hypothesis tests.
   - [x] Diabetes-status hypothesis tests.
   - [x] Result tables and visualization.
-  - [ ] Pipeline integration.
+  - [x] Pipeline integration.
   - [ ] Automated testing and numerical validation.
 - [ ] P-value interpretation.
 - [ ] Bootstrap confidence intervals.
