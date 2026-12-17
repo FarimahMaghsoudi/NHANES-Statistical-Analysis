@@ -19,8 +19,9 @@ from src.phase3.hypothesis_testing import (
     make_hypothesis_test_result,
     calculate_hypothesis_tests,
     run_hypothesis_tests,
+    holm_adjust_pvalues,
+    apply_multiple_testing_correction,
 )
-
 
 class TestHypothesisTesting(unittest.TestCase):
     """Test hypothesis testing with synthetic statistical results."""
@@ -268,6 +269,316 @@ class TestHypothesisTesting(unittest.TestCase):
 
         self.assertIn("P_Value", result)
         self.assertIn("Decision", result)
+
+
+class TestHolmCorrection(unittest.TestCase):
+    """Unit tests for Holm-Bonferroni correction."""
+
+    def test_holm_known_example(self):
+        """Verify Holm correction against a manual example."""
+
+        p_values = [0.04, 0.01, 0.03]
+
+        expected = [0.06, 0.03, 0.06]
+
+        adjusted = holm_adjust_pvalues(p_values)
+
+        np.testing.assert_allclose(
+            adjusted,
+            expected,
+            rtol=1e-12,
+            atol=0.0,
+        )
+
+    def test_holm_single_pvalue(self):
+        """Verify that a single p-value remains unchanged."""
+
+        adjusted = holm_adjust_pvalues([0.02])
+
+        np.testing.assert_allclose(
+            adjusted,
+            [0.02],
+            rtol=1e-12,
+            atol=0.0,
+        )
+
+    def test_holm_original_order(self):
+        """Preserve the original order of hypotheses."""
+
+        p_values = np.array([
+            0.20,
+            0.001,
+            0.04,
+            0.01,
+        ])
+
+        expected = np.array([
+            0.20,
+            0.004,
+            0.08,
+            0.03,
+        ])
+
+        original = p_values.copy()
+
+        adjusted = holm_adjust_pvalues(p_values)
+
+        np.testing.assert_allclose(
+            adjusted,
+            expected,
+            rtol=1e-12,
+            atol=0.0,
+        )
+
+        np.testing.assert_array_equal(
+            p_values,
+            original,
+        )
+
+    def test_holm_monotonicity(self):
+        """Verify monotonic adjusted p-values."""
+
+        p_values = np.array([
+            0.01,
+            0.03,
+            0.04,
+            0.08,
+            0.09,
+        ])
+
+        adjusted = holm_adjust_pvalues(p_values)
+
+        self.assertTrue(
+            np.all(np.diff(adjusted) >= 0)
+        )
+
+        self.assertTrue(
+            np.all(adjusted >= p_values)
+        )
+
+        self.assertTrue(
+            np.all(adjusted <= 1.0)
+        )
+
+        np.testing.assert_allclose(
+            adjusted,
+            [0.05, 0.12, 0.12, 0.16, 0.16],
+            rtol=1e-12,
+            atol=0.0,
+        )
+
+    def test_holm_boundary_values(self):
+        """Verify valid boundary values and upper clipping."""
+
+        adjusted = holm_adjust_pvalues([
+            0.0,
+            0.8,
+            1.0,
+        ])
+
+        np.testing.assert_allclose(
+            adjusted,
+            [0.0, 1.0, 1.0],
+            rtol=1e-12,
+            atol=0.0,
+        )
+
+        np.testing.assert_array_equal(
+            holm_adjust_pvalues([0.0]),
+            [0.0],
+        )
+
+        np.testing.assert_array_equal(
+            holm_adjust_pvalues([1.0]),
+            [1.0],
+        )
+
+    def test_holm_invalid_inputs(self):
+        """Reject empty, nonfinite, and invalid p-values."""
+
+        invalid_inputs = [
+            [],
+            [-0.01, 0.05],
+            [0.05, 1.01],
+            [np.nan, 0.05],
+            [np.inf, 0.05],
+            [-np.inf, 0.05],
+            [[0.01, 0.02], [0.03, 0.04]],
+            0.05,
+        ]
+
+        for invalid_input in invalid_inputs:
+
+            with self.subTest(
+                p_values=invalid_input
+            ):
+
+                with self.assertRaises(ValueError):
+
+                    holm_adjust_pvalues(
+                        invalid_input
+                    )
+
+    def test_holm_tied_pvalues(self):
+        """Assign consistent adjusted values to tied p-values."""
+
+        p_values = [
+            0.01,
+            0.01,
+            0.04,
+            0.04,
+        ]
+
+        adjusted = holm_adjust_pvalues(p_values)
+
+        expected = [
+            0.04,
+            0.04,
+            0.08,
+            0.08,
+        ]
+
+        np.testing.assert_allclose(
+            adjusted,
+            expected,
+            rtol=1e-12,
+            atol=0.0,
+        )
+
+    def test_correction_family_selection(self):
+        """Apply Holm correction only to survey hypotheses."""
+
+        summary = pd.DataFrame({
+            "Hypothesis": [
+                "Age",
+                "Age",
+                "Diabetes",
+                "Diabetes",
+            ],
+            "Test_Method": [
+                "Welch t-test",
+                "Survey weighted Wald t-test",
+                "Welch t-test",
+                "Survey weighted Wald t-test",
+            ],
+            "P_Value": [
+                0.001,
+                0.03,
+                0.002,
+                0.04,
+            ],
+            "Reject_H0": [
+                True,
+                True,
+                True,
+                True,
+            ],
+            "Decision": [
+                "Reject H0",
+                "Reject H0",
+                "Reject H0",
+                "Reject H0",
+            ],
+        })
+
+        original = summary.copy(deep=True)
+
+        result = apply_multiple_testing_correction(
+            summary
+        )
+
+        survey_mask = result["Test_Method"].eq(
+            "Survey weighted Wald t-test"
+        )
+
+        survey_results = result.loc[survey_mask]
+
+        iid_results = result.loc[~survey_mask]
+
+        self.assertEqual(len(survey_results), 2)
+
+        self.assertTrue(
+            survey_results["Family_Size"].eq(2).all()
+        )
+
+        self.assertTrue(
+            survey_results["Correction_Method"]
+            .eq("Holm-Bonferroni")
+            .all()
+        )
+
+        np.testing.assert_allclose(
+            survey_results["Adjusted_P_Value"],
+            [0.06, 0.06],
+            rtol=1e-12,
+            atol=0.0,
+        )
+
+        self.assertFalse(
+            survey_results["Adjusted_Reject_H0"].any()
+        )
+
+        self.assertTrue(
+            survey_results["Adjusted_Decision"]
+            .eq("Fail to reject H0")
+            .all()
+        )
+
+        self.assertTrue(
+            iid_results["Adjusted_P_Value"].isna().all()
+        )
+
+        self.assertTrue(
+            iid_results["Adjusted_Reject_H0"].isna().all()
+        )
+
+        self.assertTrue(
+            iid_results["Family_Size"].isna().all()
+        )
+
+        self.assertTrue(
+            iid_results["Correction_Method"]
+            .eq("Not applied")
+            .all()
+        )
+
+        self.assertTrue(
+            iid_results["Adjusted_Decision"]
+            .eq("Not applicable")
+            .all()
+        )
+
+        pd.testing.assert_frame_equal(
+            summary,
+            original,
+        )
+
+        pd.testing.assert_frame_equal(
+            result[original.columns],
+            original,
+        )
+
+        # Reject summaries without primary survey tests.
+        with self.assertRaises(ValueError):
+
+            apply_multiple_testing_correction(
+                summary.loc[~survey_mask]
+            )
+
+        # Reject duplicate primary hypotheses.
+        duplicated = pd.concat(
+            [
+                summary,
+                summary.loc[survey_mask].iloc[[0]],
+            ],
+            ignore_index=True,
+        )
+
+        with self.assertRaises(ValueError):
+
+            apply_multiple_testing_correction(
+                duplicated
+            )
 
 
 class TestHypothesisTestingRegression(unittest.TestCase):
@@ -528,6 +839,250 @@ class TestHypothesisTestingRegression(unittest.TestCase):
             self.assertLess(
                 exported_summary["P_Value"].min(),
                 1e-170,
+            )
+
+    def test_holm_nhanes_regression(self):
+        """Preserve established Holm-adjusted NHANES results."""
+
+        expected_results = {
+            "Age_Group": {
+                "P_Value": 6.04851346436209e-14,
+                "Adjusted_P_Value": 1.20970269287242e-13,
+            },
+            "Diabetes_Status": {
+                "P_Value": 4.91465601790181e-06,
+                "Adjusted_P_Value": 4.91465601790181e-06,
+            },
+        }
+
+        for group, expected in expected_results.items():
+
+            with self.subTest(group=group):
+
+                survey_result = self.results.loc[
+                    (
+                        group,
+                        "Survey weighted Wald t-test",
+                    )
+                ]
+
+                self.assertEqual(
+                    survey_result["Family_Size"],
+                    2,
+                )
+
+                self.assertEqual(
+                    survey_result["Correction_Method"],
+                    "Holm-Bonferroni",
+                )
+
+                self.assertEqual(
+                    survey_result["Multiple_Testing_Family"],
+                    "Primary survey hypotheses",
+                )
+
+                for field, expected_value in expected.items():
+
+                    np.testing.assert_allclose(
+                        survey_result[field],
+                        expected_value,
+                        rtol=1e-6,
+                        atol=0.0,
+                    )
+
+                self.assertGreater(
+                    survey_result["Adjusted_P_Value"],
+                    0.0,
+                )
+
+                self.assertGreaterEqual(
+                    survey_result["Adjusted_P_Value"],
+                    survey_result["P_Value"],
+                )
+
+                self.assertTrue(
+                    survey_result["Adjusted_Reject_H0"]
+                )
+
+                self.assertEqual(
+                    survey_result["Adjusted_Decision"],
+                    "Reject H0",
+                )
+
+                iid_result = self.results.loc[
+                    (
+                        group,
+                        "Welch t-test",
+                    )
+                ]
+
+                self.assertTrue(
+                    pd.isna(
+                        iid_result["Adjusted_P_Value"]
+                    )
+                )
+
+                self.assertTrue(
+                    pd.isna(
+                        iid_result["Adjusted_Reject_H0"]
+                    )
+                )
+
+                self.assertTrue(
+                    pd.isna(
+                        iid_result["Family_Size"]
+                    )
+                )
+
+                self.assertEqual(
+                    iid_result["Correction_Method"],
+                    "Not applied",
+                )
+
+                self.assertEqual(
+                    iid_result["Multiple_Testing_Family"],
+                    "Not included",
+                )
+
+                self.assertEqual(
+                    iid_result["Adjusted_Decision"],
+                    "Not applicable",
+                )
+
+    def test_adjusted_csv_precision(self):
+        """Preserve adjusted p-values during CSV export."""
+
+        module_path = "src.phase3.hypothesis_testing"
+
+        with TemporaryDirectory() as temp_dir:
+
+            output_dir = Path(temp_dir)
+
+            with (
+                patch(
+                    f"{module_path}.OUTPUT_DIR",
+                    output_dir,
+                ),
+                patch(
+                    f"{module_path}.FIGURES_DIR",
+                    output_dir,
+                ),
+                patch(
+                    f"{module_path}.create_output_directories",
+                ),
+                patch(
+                    f"{module_path}.plot_hypothesis_tests",
+                ),
+                patch(
+                    f"{module_path}.plot_hypothesis_pvalues",
+                ),
+                redirect_stdout(StringIO()),
+            ):
+
+                original_summary = run_hypothesis_tests(
+                    self.sample
+                )
+
+            csv_file = (
+                output_dir
+                / "phase3_hypothesis_tests.csv"
+            )
+
+            self.assertTrue(csv_file.is_file())
+
+            exported_summary = pd.read_csv(csv_file)
+
+            self.assertEqual(
+                len(exported_summary),
+                4,
+            )
+
+            original_results = (
+                original_summary.set_index(
+                    ["Group_Variable", "Test_Method"]
+                ).sort_index()
+            )
+
+            exported_results = (
+                exported_summary.set_index(
+                    ["Group_Variable", "Test_Method"]
+                ).sort_index()
+            )
+
+            pd.testing.assert_index_equal(
+                original_results.index,
+                exported_results.index,
+            )
+
+            survey_mask = (
+                exported_results["Correction_Method"]
+                .eq("Holm-Bonferroni")
+            )
+
+            self.assertEqual(
+                int(survey_mask.sum()),
+                2,
+            )
+
+            survey_results = (
+                exported_results.loc[survey_mask]
+            )
+
+            iid_results = (
+                exported_results.loc[~survey_mask]
+            )
+
+            expected_pvalues = (
+                original_results.loc[
+                    survey_mask,
+                    "Adjusted_P_Value",
+                ].to_numpy(dtype=float)
+            )
+
+            actual_pvalues = (
+                survey_results[
+                    "Adjusted_P_Value"
+                ].to_numpy(dtype=float)
+            )
+
+            self.assertTrue(
+                np.all(actual_pvalues > 0.0)
+            )
+
+            np.testing.assert_allclose(
+                actual_pvalues,
+                expected_pvalues,
+                rtol=1e-12,
+                atol=0.0,
+            )
+
+            self.assertTrue(
+                iid_results[
+                    "Adjusted_P_Value"
+                ].isna().all()
+            )
+
+            self.assertTrue(
+                iid_results[
+                    "Adjusted_Reject_H0"
+                ].isna().all()
+            )
+
+            self.assertTrue(
+                iid_results[
+                    "Family_Size"
+                ].isna().all()
+            )
+
+            self.assertTrue(
+                survey_results[
+                    "Adjusted_Decision"
+                ].eq("Reject H0").all()
+            )
+
+            self.assertLess(
+                actual_pvalues.min(),
+                1e-12,
             )
 
 
