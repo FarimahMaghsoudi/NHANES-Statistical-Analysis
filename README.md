@@ -413,7 +413,7 @@ Phase 3 is currently under development.
   - [x] Result tables and visualization.
   - [x] Pipeline integration.
   - [x] Automated testing and numerical validation. 
-- [ ] Hypothesis testing.
+- [x] Hypothesis testing.
   - [x] Research hypotheses and statistical design.
   - [x] Test statistic and p-value implementation.  
   - [x] Age-group hypothesis tests.
