@@ -37,6 +37,12 @@ PSU_COLUMN = "SDMVPSU"
 
 EXPECTED_DESIGN_DF = 15
 
+# Bootstrap configuration
+
+BOOTSTRAP_REPLICATIONS = 5000
+
+BOOTSTRAP_SEED = 42
+
 
 def create_output_directories():
     """Create directories required for analysis outputs."""
