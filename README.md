@@ -305,6 +305,7 @@ The Phase 3 implementation follows a modular architecture to improve readability
 | `src/phase3/hypothesis_testing.py` | Two-sided hypothesis tests, test statistics, p-values, and statistical decisions |
 | `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing, Holm-Bonferroni correction, and CSV p-value precision |
 | `src/phase3/bootstrap.py` | IID bootstrap, weighted median estimation, and stratified PSU-level survey bootstrap |
+| `src/phase3/bootstrap.py` | IID and survey bootstrap, weighted median estimation, percentile confidence intervals, and analytical benchmarks |
 
 ### Analytical Sample
 
