@@ -4,6 +4,10 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
 import numpy as np
 import pandas as pd
 
@@ -12,6 +16,7 @@ from src.phase3.bootstrap import (
     iid_bootstrap,
     survey_bootstrap,
     calculate_bootstrap_intervals,
+    save_bootstrap_results,
 )
 
 from src.phase3.data_preparation import prepare_data
@@ -386,6 +391,80 @@ class TestBootstrap(unittest.TestCase):
             original_design,
         )
 
+    def test_weighted_median_mismatched_lengths(self):
+        """Reject inconsistent value and weight lengths."""
+
+        values = [110, 120, 130]
+
+        weights = [1, 2]
+
+        with self.assertRaises(ValueError):
+
+            weighted_median(
+                values,
+                weights,
+            )
+
+    def test_weighted_median_negative_weights(self):
+        """Reject negative sampling weights."""
+
+        values = [110, 120, 130]
+
+        weights = [1, -2, 3]
+
+        with self.assertRaises(ValueError):
+
+            weighted_median(
+                values,
+                weights,
+            )
+    def test_weighted_median_zero_total_weight(self):
+        """Reject inputs with zero total sampling weight."""
+
+        values = [110, 120, 130]
+
+        weights = [0, 0, 0]
+
+        with self.assertRaises(ValueError):
+
+            weighted_median(
+                values,
+                weights,
+            )
+
+    def test_iid_bootstrap_invalid_replications(self):
+        """Reject nonpositive bootstrap replication counts."""
+
+        for replications in [0, -1]:
+
+            with self.subTest(
+                replications=replications
+            ):
+
+                with self.assertRaises(ValueError):
+
+                    iid_bootstrap(
+                        self.values,
+                        replications=replications,
+                        seed=42,
+                    )
+
+    def test_survey_bootstrap_single_psu_stratum(self):
+        """Reject strata with fewer than two PSUs."""
+
+        invalid_design = (
+            self.design
+            .drop(index=0)
+            .reset_index(drop=True)
+        )
+
+        with self.assertRaises(ValueError):
+
+            survey_bootstrap(
+                invalid_design,
+                replications=100,
+                seed=42,
+            )
 
 class TestBootstrapRegression(unittest.TestCase):
     """Regression tests using the NHANES analytical sample."""
@@ -758,6 +837,75 @@ class TestBootstrapRegression(unittest.TestCase):
             15,
         )
 
+    def test_bootstrap_csv_precision(self):
+        """Verify CSV export precision and missing values."""
+
+        with TemporaryDirectory() as temporary_directory:
+
+            output_directory = Path(
+                temporary_directory
+            )
+
+            with patch(
+                "src.phase3.bootstrap.OUTPUT_DIR",
+                output_directory,
+            ):
+
+                output_path = save_bootstrap_results(
+                    self.summary
+                )
+
+            self.assertTrue(
+                output_path.is_file()
+            )
+
+            exported = pd.read_csv(
+                output_path,
+                float_precision="round_trip",
+            )
+
+        self.assertEqual(
+            len(exported),
+            len(self.summary),
+        )
+
+        self.assertEqual(
+            list(exported.columns),
+            list(self.summary.columns),
+        )
+
+        numeric_columns = [
+            "Estimate",
+            "Standard_Error",
+            "Bootstrap_Mean",
+            "Bootstrap_Bias",
+            "CI_Lower",
+            "CI_Upper",
+            "CI_Width",
+            "Confidence_Level",
+            "Achieved_Confidence_Level",
+        ]
+
+        for column in numeric_columns:
+
+            with self.subTest(column=column):
+
+                np.testing.assert_allclose(
+                    exported[column],
+                    self.summary[column],
+                    rtol=1e-12,
+                    atol=1e-12,
+                    equal_nan=True,
+                )
+
+        for column in ["Parameter", "Method"]:
+
+            with self.subTest(column=column):
+
+                self.assertEqual(
+                    exported[column].tolist(),
+                    self.summary[column].tolist(),
+                )
 
 if __name__ == "__main__":
     unittest.main()
