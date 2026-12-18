@@ -3,6 +3,7 @@
 
 import numpy as np
 import pandas as pd
+import matplotlib.pyplot as plt
 from scipy import stats
 
 from .config import (
@@ -10,6 +11,9 @@ from .config import (
     CONFIDENCE_LEVEL,
     BOOTSTRAP_REPLICATIONS,
     BOOTSTRAP_SEED,
+    OUTPUT_DIR,
+    FIGURES_DIR,
+    create_output_directories,
 )
 
 from .survey_utils import (
@@ -884,3 +888,276 @@ def calculate_bootstrap_intervals(
     }
 
     return summary, distributions
+
+def print_bootstrap_summary(summary):
+    """Display the bootstrap confidence interval results."""
+
+    columns = [
+        "Parameter",
+        "Method",
+        "Estimate",
+        "Standard_Error",
+        "Bootstrap_Bias",
+        "CI_Lower",
+        "CI_Upper",
+        "CI_Width",
+    ]
+
+    print("\nBOOTSTRAP CONFIDENCE INTERVAL SUMMARY")
+
+    print(
+        summary[columns].to_string(
+            index=False,
+            float_format=lambda value: f"{value:.6f}",
+            na_rep="-",
+        )
+    )
+def save_bootstrap_results(summary):
+    """Export bootstrap confidence interval results to CSV."""
+
+    output_path = OUTPUT_DIR / "phase3_bootstrap_intervals.csv"
+
+    summary.to_csv(
+        output_path,
+        index=False,
+        float_format="%.15g",
+    )
+
+    return output_path
+
+def plot_bootstrap_distributions(summary, distributions):
+    """Plot IID and survey bootstrap sampling distributions."""
+
+    fig, axes = plt.subplots(
+        nrows=2,
+        ncols=2,
+        figsize=(14, 10),
+    )
+
+    parameters = [
+        ("Mean SBP", "Mean_SBP"),
+        ("Median SBP", "Median_SBP"),
+    ]
+
+    methods = [
+        ("IID", "IID Bootstrap Percentile", "slategray"),
+        ("Survey", "Survey Bootstrap Percentile", "steelblue"),
+    ]
+
+    for row_index, (parameter, column) in enumerate(parameters):
+
+        for col_index, (key, method, color) in enumerate(methods):
+
+            ax = axes[row_index, col_index]
+
+            values = distributions[key][column]
+
+            result = summary.loc[
+                (summary["Parameter"] == parameter)
+                & (summary["Method"] == method)
+            ].iloc[0]
+
+            ax.hist(
+                values,
+                bins=35,
+                color=color,
+                alpha=0.8,
+                edgecolor="white",
+            )
+
+            ax.axvline(
+                result["Estimate"],
+                color="firebrick",
+                linewidth=2,
+                label="Original estimate",
+            )
+
+            ax.axvline(
+                result["CI_Lower"],
+                color="black",
+                linestyle="--",
+                linewidth=1.5,
+                label="95% confidence interval",
+            )
+
+            ax.axvline(
+                result["CI_Upper"],
+                color="black",
+                linestyle="--",
+                linewidth=1.5,
+            )
+
+            ax.set_title(f"{key} Bootstrap - {parameter}")
+            ax.set_xlabel("SBP (mmHg)")
+            ax.set_ylabel("Frequency")
+
+            ax.grid(
+                axis="y",
+                alpha=0.2,
+            )
+
+            ax.legend(fontsize=9)
+
+    fig.suptitle(
+        "Bootstrap Sampling Distributions of Systolic Blood Pressure",
+        fontsize=16,
+        fontweight="bold",
+    )
+
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
+
+    figure_path = (
+        FIGURES_DIR / "phase3_bootstrap_distributions.png"
+    )
+
+    fig.savefig(
+        figure_path,
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+
+    return figure_path
+
+def plot_bootstrap_comparisons(summary):
+    """Compare bootstrap and analytical confidence intervals."""
+
+    fig, axes = plt.subplots(
+        nrows=2,
+        ncols=1,
+        figsize=(12, 9),
+    )
+
+    parameters = [
+        "Mean SBP",
+        "Median SBP",
+    ]
+
+    for ax, parameter in zip(axes, parameters):
+
+        subset = (
+            summary.loc[
+                summary["Parameter"] == parameter
+            ]
+            .reset_index(drop=True)
+        )
+
+        positions = np.arange(len(subset))
+
+        for position, result in subset.iterrows():
+
+            method = result["Method"]
+
+            color = (
+                "steelblue"
+                if method.startswith("Survey")
+                else "slategray"
+            )
+
+            marker = (
+                "o"
+                if "Bootstrap" in method
+                else "D"
+            )
+
+            ax.hlines(
+                y=position,
+                xmin=result["CI_Lower"],
+                xmax=result["CI_Upper"],
+                color=color,
+                linewidth=2,
+            )
+
+            ax.scatter(
+                result["Estimate"],
+                position,
+                color=color,
+                marker=marker,
+                s=65,
+                zorder=3,
+            )
+
+        ax.set_yticks(positions)
+        ax.set_yticklabels(subset["Method"])
+
+        ax.invert_yaxis()
+
+        ax.set_title(
+            f"{parameter} - 95% Confidence Intervals"
+        )
+
+        ax.set_xlabel("SBP (mmHg)")
+
+        ax.grid(
+            axis="x",
+            alpha=0.25,
+        )
+
+        ax.margins(x=0.12)
+
+    fig.suptitle(
+        "Bootstrap and Analytical Confidence Interval Comparison",
+        fontsize=16,
+        fontweight="bold",
+    )
+
+    fig.text(
+        0.5,
+        0.015,
+        "Circle: Bootstrap | Diamond: Analytical benchmark",
+        ha="center",
+        fontsize=10,
+    )
+
+    fig.tight_layout(rect=(0, 0.04, 1, 0.96))
+
+    figure_path = (
+        FIGURES_DIR / "phase3_bootstrap_comparisons.png"
+    )
+
+    fig.savefig(
+        figure_path,
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+
+    return figure_path
+
+def run_bootstrap_analysis(sample):
+    """Execute bootstrap inference, reporting, and visualization."""
+
+    create_output_directories()
+
+    print("\n" + "=" * 50)
+    print("PHASE 3.7 - BOOTSTRAP CONFIDENCE INTERVALS")
+    print("=" * 50)
+
+    summary, distributions = calculate_bootstrap_intervals(
+        sample
+    )
+
+    print_bootstrap_summary(summary)
+
+    output_path = save_bootstrap_results(summary)
+
+    distribution_path = plot_bootstrap_distributions(
+        summary,
+        distributions,
+    )
+
+    comparison_path = plot_bootstrap_comparisons(
+        summary
+    )
+
+    print(f"\nResults saved to: {output_path}")
+
+    print(f"Distribution figure saved to: {distribution_path}")
+
+    print(f"Comparison figure saved to: {comparison_path}")
+
+    print("\nPhase 3.7 analysis completed successfully.")
+
+    return summary
