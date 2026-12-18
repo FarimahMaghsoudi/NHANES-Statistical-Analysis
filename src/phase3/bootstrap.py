@@ -3,12 +3,20 @@
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 from .config import (
+    ALPHA,
+    CONFIDENCE_LEVEL,
     BOOTSTRAP_REPLICATIONS,
     BOOTSTRAP_SEED,
 )
 
+from .survey_utils import (
+    build_survey_frame,
+    survey_mean_taylor,
+    taylor_variance,
+)
 
 def weighted_median(values, weights):
     """Calculate the median using the weighted empirical CDF."""
@@ -432,3 +440,447 @@ def survey_bootstrap(
         "Mean_SBP": bootstrap_means,
         "Median_SBP": bootstrap_medians,
     })
+
+
+def bootstrap_percentile_ci(
+    bootstrap_estimates,
+    alpha=ALPHA,
+):
+    """Calculate a percentile bootstrap confidence interval."""
+
+    estimates = np.asarray(
+        bootstrap_estimates,
+        dtype=float,
+    )
+
+    if estimates.ndim != 1:
+        raise ValueError(
+            "Bootstrap estimates must be one-dimensional."
+        )
+
+    if estimates.size < 2:
+        raise ValueError(
+            "At least two bootstrap estimates are required."
+        )
+
+    if not np.isfinite(estimates).all():
+        raise ValueError(
+            "Bootstrap estimates must be finite."
+        )
+
+    if not 0 < alpha < 1:
+        raise ValueError(
+            "Alpha must be between zero and one."
+        )
+
+    lower, upper = np.quantile(
+        estimates,
+        [
+            alpha / 2,
+            1 - alpha / 2,
+        ],
+    )
+
+    return float(lower), float(upper)
+
+def median_order_statistic_ci(
+    values,
+    alpha=ALPHA,
+):
+    """Calculate a binomial order-statistic CI for the IID median."""
+
+    values = np.asarray(
+        values,
+        dtype=float,
+    )
+
+    if values.ndim != 1:
+        raise ValueError(
+            "Values must be one-dimensional."
+        )
+
+    if values.size < 2:
+        raise ValueError(
+            "At least two observations are required."
+        )
+
+    if not np.isfinite(values).all():
+        raise ValueError(
+            "Values must be finite."
+        )
+
+    if not 0 < alpha < 1:
+        raise ValueError(
+            "Alpha must be between zero and one."
+        )
+
+    n = values.size
+
+    sorted_values = np.sort(values)
+
+    candidate_ranks = np.arange(
+        1,
+        n // 2 + 1,
+    )
+
+    tail_probabilities = stats.binom.cdf(
+        candidate_ranks - 1,
+        n,
+        0.5,
+    )
+
+    valid_ranks = candidate_ranks[
+        2 * tail_probabilities <= alpha
+    ]
+
+    if valid_ranks.size == 0:
+        raise ValueError(
+            "Sample size is too small for a finite "
+            "order-statistic interval at this confidence level."
+        )
+
+    k = int(valid_ranks[-1])
+
+    lower = sorted_values[k - 1]
+
+    upper = sorted_values[n - k]
+
+    achieved_coverage = (
+        1
+        - 2 * stats.binom.cdf(
+            k - 1,
+            n,
+            0.5,
+        )
+    )
+
+    return {
+        "CI_Lower": float(lower),
+        "CI_Upper": float(upper),
+        "Lower_Rank": k,
+        "Upper_Rank": n - k + 1,
+        "Achieved_Confidence_Level": float(
+            achieved_coverage
+        ),
+    }
+
+def make_bootstrap_result(
+    parameter,
+    method,
+    estimate,
+    bootstrap_estimates,
+    n,
+    seed=BOOTSTRAP_SEED,
+):
+    """Construct a standardized bootstrap result."""
+
+    estimates = np.asarray(
+        bootstrap_estimates,
+        dtype=float,
+    )
+
+    if not np.isfinite(estimate):
+        raise ValueError(
+            "Original estimate must be finite."
+        )
+
+    lower, upper = bootstrap_percentile_ci(
+        estimates,
+        alpha=ALPHA,
+    )
+
+    bootstrap_mean = np.mean(
+        estimates
+    )
+
+    standard_error = np.std(
+        estimates,
+        ddof=1,
+    )
+
+    bias = (
+        bootstrap_mean - estimate
+    )
+
+    return {
+        "Parameter": parameter,
+        "Method": method,
+        "Estimate": float(estimate),
+        "Standard_Error": float(standard_error),
+        "Bootstrap_Mean": float(bootstrap_mean),
+        "Bootstrap_Bias": float(bias),
+        "CI_Lower": lower,
+        "CI_Upper": upper,
+        "CI_Width": upper - lower,
+        "Confidence_Level": CONFIDENCE_LEVEL,
+        "Achieved_Confidence_Level": np.nan,
+        "Replications": int(estimates.size),
+        "Seed": seed,
+        "N": int(n),
+        "Unit": "mmHg",
+    }
+
+def calculate_bootstrap_intervals(
+    sample,
+    design=None,
+    replications=BOOTSTRAP_REPLICATIONS,
+    seed=BOOTSTRAP_SEED,
+):
+    """Calculate bootstrap intervals and analytical benchmarks."""
+
+    if design is None:
+        design = build_survey_frame(sample)
+
+    values = sample[
+        "SBP_mean"
+    ].to_numpy(dtype=float)
+
+    n = values.size
+
+    # Generate the bootstrap distributions once.
+
+    iid_distribution = iid_bootstrap(
+        values,
+        replications=replications,
+        seed=seed,
+    )
+
+    survey_distribution = survey_bootstrap(
+        design,
+        replications=replications,
+        seed=seed,
+    )
+
+    # Original IID estimates.
+
+    iid_mean = float(
+        np.mean(values)
+    )
+
+    iid_median = float(
+        np.median(values)
+    )
+
+    iid_se = float(
+        np.std(values, ddof=1)
+        / np.sqrt(n)
+    )
+
+    iid_df = n - 1
+
+    iid_critical_value = stats.t.ppf(
+        1 - ALPHA / 2,
+        df=iid_df,
+    )
+
+    # Original survey estimates.
+
+    domain = (
+        design["In_Analysis"]
+        .fillna(False)
+        .to_numpy(dtype=bool)
+        & np.isfinite(
+            design["SBP_mean"].to_numpy(
+                dtype=float
+            )
+        )
+    )
+
+    domain_values = design.loc[
+        domain,
+        "SBP_mean",
+    ].to_numpy(dtype=float)
+
+    domain_weights = design.loc[
+        domain,
+        "WTMEC2YR",
+    ].to_numpy(dtype=float)
+
+    survey_n = int(domain.sum())
+
+    survey_median = weighted_median(
+        domain_values,
+        domain_weights,
+    )
+
+    survey_mean, _, _, linearized = (
+        survey_mean_taylor(
+            design,
+            column="SBP_mean",
+            domain=domain,
+        )
+    )
+
+    survey_variance, survey_df = (
+        taylor_variance(
+            design,
+            linearized,
+        )
+    )
+
+    if (
+        not np.isfinite(survey_variance)
+        or survey_variance < 0
+    ):
+        raise ValueError(
+            "Invalid survey Taylor variance."
+        )
+
+    if survey_df <= 0:
+        raise ValueError(
+            "Invalid survey degrees of freedom."
+        )
+
+    survey_se = float(
+        np.sqrt(survey_variance)
+    )
+
+    survey_critical_value = stats.t.ppf(
+        1 - ALPHA / 2,
+        df=survey_df,
+    )
+
+    # Four bootstrap confidence intervals.
+
+    iid_median_result = make_bootstrap_result(
+        parameter="Median SBP",
+        method="IID Bootstrap Percentile",
+        estimate=iid_median,
+        bootstrap_estimates=(
+            iid_distribution["Median_SBP"]
+        ),
+        n=n,
+        seed=seed,
+    )
+
+    survey_median_result = make_bootstrap_result(
+        parameter="Median SBP",
+        method="Survey Bootstrap Percentile",
+        estimate=survey_median,
+        bootstrap_estimates=(
+            survey_distribution["Median_SBP"]
+        ),
+        n=survey_n,
+        seed=seed,
+    )
+
+    iid_mean_result = make_bootstrap_result(
+        parameter="Mean SBP",
+        method="IID Bootstrap Percentile",
+        estimate=iid_mean,
+        bootstrap_estimates=(
+            iid_distribution["Mean_SBP"]
+        ),
+        n=n,
+        seed=seed,
+    )
+
+    survey_mean_result = make_bootstrap_result(
+        parameter="Mean SBP",
+        method="Survey Bootstrap Percentile",
+        estimate=survey_mean,
+        bootstrap_estimates=(
+            survey_distribution["Mean_SBP"]
+        ),
+        n=survey_n,
+        seed=seed,
+    )
+
+    # Standard IID median confidence interval.
+
+    order_statistic_result = (
+        median_order_statistic_ci(values)
+    )
+
+    iid_median_benchmark = {
+        "Parameter": "Median SBP",
+        "Method": "IID Order-statistic",
+        "Estimate": iid_median,
+        "Standard_Error": np.nan,
+        "CI_Lower": (
+            order_statistic_result["CI_Lower"]
+        ),
+        "CI_Upper": (
+            order_statistic_result["CI_Upper"]
+        ),
+        "Confidence_Level": CONFIDENCE_LEVEL,
+        "Achieved_Confidence_Level": (
+            order_statistic_result[
+                "Achieved_Confidence_Level"
+            ]
+        ),
+        "Lower_Rank": (
+            order_statistic_result["Lower_Rank"]
+        ),
+        "Upper_Rank": (
+            order_statistic_result["Upper_Rank"]
+        ),
+        "N": n,
+        "Unit": "mmHg",
+    }
+
+    # Standard IID mean confidence interval.
+
+    iid_mean_benchmark = {
+        "Parameter": "Mean SBP",
+        "Method": "IID analytical t",
+        "Estimate": iid_mean,
+        "Standard_Error": iid_se,
+        "CI_Lower": (
+            iid_mean
+            - iid_critical_value * iid_se
+        ),
+        "CI_Upper": (
+            iid_mean
+            + iid_critical_value * iid_se
+        ),
+        "Degrees_of_Freedom": iid_df,
+        "Confidence_Level": CONFIDENCE_LEVEL,
+        "N": n,
+        "Unit": "mmHg",
+    }
+
+    # Standard survey mean confidence interval.
+
+    survey_mean_benchmark = {
+        "Parameter": "Mean SBP",
+        "Method": "Survey Taylor",
+        "Estimate": float(survey_mean),
+        "Standard_Error": survey_se,
+        "CI_Lower": (
+            survey_mean
+            - survey_critical_value * survey_se
+        ),
+        "CI_Upper": (
+            survey_mean
+            + survey_critical_value * survey_se
+        ),
+        "Degrees_of_Freedom": survey_df,
+        "Confidence_Level": CONFIDENCE_LEVEL,
+        "N": survey_n,
+        "Unit": "mmHg",
+    }
+
+    results = [
+        iid_median_result,
+        iid_median_benchmark,
+        survey_median_result,
+        iid_mean_result,
+        iid_mean_benchmark,
+        survey_mean_result,
+        survey_mean_benchmark,
+    ]
+
+    summary = pd.DataFrame(results)
+
+    summary["CI_Width"] = (
+        summary["CI_Upper"]
+        - summary["CI_Lower"]
+    )
+
+    distributions = {
+        "IID": iid_distribution,
+        "Survey": survey_distribution,
+    }
+
+    return summary, distributions
