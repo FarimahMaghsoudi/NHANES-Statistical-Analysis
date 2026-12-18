@@ -377,12 +377,15 @@ The current pipeline automatically performs:
 - Age-group mean comparisons.
 - Hypothesis testing for age-group and diabetes-status differences in mean systolic blood pressure.
 - Multiple testing correction.
+- Bootstrap confidence interval estimation for mean and median SBP.
 
 The associated statistical tables and figures are generated automatically.
 
 Numerical results are saved in the `outputs/` directory, while statistical visualizations are saved in the `figures/` directory.
 
-Bootstrap analysis is currently executable independently. Integration into the main Phase 3 pipeline is in progress.
+Bootstrap analysis is integrated into the main Phase 3 pipeline and is executed automatically with the other statistical inference modules.
+
+It can also be executed independently for development and numerical validation.
 
 ### Hypothesis Testing Outputs
 
@@ -448,6 +451,8 @@ The stratified PSU-level survey bootstrap is a design-aware approximation based 
 Taylor linearization remains the primary analytical benchmark for survey-weighted mean inference.
 
 #### Running Bootstrap Analysis Independently
+
+Bootstrap analysis is automatically executed as part of the main Phase 3 pipeline. The independent execution command is provided for development, debugging, and numerical validation.
 
 Execute the following command from the repository root:
 
@@ -635,7 +640,7 @@ Phase 3 is currently under development.
   - [x] IID and survey bootstrap implementation.
   - [x] Confidence interval estimation and comparison.
   - [x] Result tables and visualization.
-  - [ ] Pipeline integration.
+  - [x] Pipeline integration.
   - [ ] Automated testing and numerical validation.
   - [ ] Final documentation and interpretation.
 - [ ] Analysis of variance.
