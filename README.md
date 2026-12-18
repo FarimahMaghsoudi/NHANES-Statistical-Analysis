@@ -1,3 +1,4 @@
+
 # NHANES Statistical Analysis
 
 ## Project Overview
@@ -31,20 +32,37 @@ Raw NHANES files are not included in this repository. They must be downloaded fr
 ```text
 NHANES-Statistical-Analysis/
 ├── data/
-│   └── raw/
+│   ├── raw/
 │   └── README.md
 ├── src/
 │   ├── phase1_quality_audit.py
 │   ├── phase1_descriptive_statistics.py
 │   ├── phase1_visualizations.py
-│   └── phase2_probability.py
+│   ├── phase2_probability.py
+│   ├── phase3_inference.py
+│   └── phase3/
+│       ├── __init__.py
+│       ├── config.py
+│       ├── data_preparation.py
+│       ├── point_estimation.py
+│       ├── sampling_distribution.py
+│       ├── survey_utils.py
+│       ├── confidence_intervals.py
+│       ├── group_comparisons.py
+│       ├── hypothesis_testing.py
+│       └── bootstrap.py
+├── tests/
+│   ├── test_phase3.py
+│   ├── test_group_comparisons.py
+│   └── test_hypothesis_testing.py
 ├── outputs/
 ├── figures/
 ├── reports/
 │   ├── phase1_draft.md
 │   ├── NHANES_Phase1_Report.pdf
 │   ├── phase2_draft.md
-│   └── NHANES_Phase2_Report.pdf
+│   ├── NHANES_Phase2_Report.pdf
+│   └── phase3_draft.md
 ├── PROJECT_CARD.md
 ├── requirements.txt
 ├── .gitignore
@@ -58,6 +76,7 @@ NHANES-Statistical-Analysis/
 - numpy
 - pyreadstat
 - matplotlib
+- scipy
 
 Install the required Python packages using:
 
@@ -159,8 +178,6 @@ A contingency table is created using `pd.crosstab()` to show the number of parti
 
 These probabilities are calculated without survey weights and describe the analytical sample rather than directly estimating population probabilities.
 
-Additional probability analyses and NHANES-specific comparisons will be added as Phase 2 progresses.
-
 ### 3. Conditional Probabilities
 
 The script calculates two empirical conditional probabilities:
@@ -171,11 +188,13 @@ The script calculates two empirical conditional probabilities:
 The two probabilities are compared to describe differences in the occurrence of high systolic blood pressure between diabetes groups.
 
 These calculations are unweighted and descriptive. They do not account for potential confounding variables or establish a causal relationship.
+
 ### 4. Event Independence
 
 The independence of high systolic blood pressure and diagnosed diabetes was explored by comparing the observed joint probability, P(A and B), with the product of the marginal probabilities, P(A) × P(B).
 
 This is a descriptive examination of empirical independence. No formal hypothesis test was performed.
+
 ### 5. Bayes' Theorem
 
 Bayes' theorem was used to calculate the empirical probability of diagnosed diabetes among participants with a mean systolic blood pressure of at least 130 mmHg.
@@ -183,6 +202,7 @@ Bayes' theorem was used to calculate the empirical probability of diagnosed diab
 The probability was calculated using previously obtained marginal and conditional probabilities. The result was also verified directly using the observed counts from the contingency table.
 
 Both approaches produced the same result. These calculations are unweighted and descriptive.
+
 ### 6. Binomial Distribution
 
 The binomial distribution was used as a simple theoretical model for counting participants with a mean systolic blood pressure of at least 130 mmHg.
@@ -196,6 +216,7 @@ The number of participants satisfying the high SBP event was counted in each com
 A comparison figure is saved as `figures/phase2_binomial_comparison.png`.
 
 This comparison is descriptive. The assumptions of independent trials and constant success probability may not hold for the actual NHANES sampling design.
+
 ### 7. SBP Distribution, Expectation, and Variance
 
 The distribution of mean systolic blood pressure (`SBP_mean`) was examined using a density histogram and a fitted normal curve based on the sample mean and standard deviation.
@@ -212,6 +233,7 @@ The figures are saved as:
 - `figures/phase2_sbp_boxplot.png`
 
 These analyses are descriptive and unweighted. The normal distribution is examined as an approximation rather than assumed to be an exact model for the observed data.
+
 ### 8. Covariance Between BMI and SBP
 
 The sample covariance between body mass index (`BMXBMI`) and mean systolic blood pressure (`SBP_mean`) was calculated to examine the direction of their joint variation.
@@ -221,6 +243,7 @@ Covariance was calculated using the Pandas `cov()` function and verified using t
 The existing BMI versus SBP scatterplot from Phase 1 (`figures/fig5_bmi_sbp_scatter.png`) was reused for visual interpretation.
 
 This analysis is descriptive and unweighted. Covariance alone does not establish the strength, statistical significance, or causality of the relationship.
+
 ### 9. Weighted and Unweighted Probability
 
 The empirical probability of having a mean systolic blood pressure of at least 130 mmHg was calculated using both unweighted and survey-weighted approaches.
@@ -232,6 +255,7 @@ The weighted probability was calculated using the NHANES examination weight (`WT
 The results were compared to demonstrate how survey weights can affect probability estimates.
 
 This analysis reports point estimates only. The complete-case sample and complex NHANES survey design should be considered when interpreting the weighted result.
+
 ### 10. Conditional Probabilities by Age Group
 
 Participants were divided into two age groups (20–49 years and 50 years or older) using the `RIDAGEYR` variable.
@@ -250,7 +274,7 @@ Among them, 7,809 participants are aged 20 years or older.
 
 After applying the specified eligibility criteria and excluding records with missing or unsuitable values for the main variables, the complete-case analytical sample contains 5,588 participants.
 
-The Phase 2 script applies the same eligibility criteria to reconstruct the analytical sample from the original NHANES files.
+The Phase 2 and Phase 3 scripts reconstruct the analytical sample from the original NHANES files using the established eligibility criteria.
 
 ## Statistical Considerations
 
@@ -266,9 +290,10 @@ All scripts are intended to be executed from the repository root directory.
 
 Raw data are excluded from version control using `.gitignore`.
 
-The Phase 2 script reads the original XPT files and reconstructs the analytical sample using the same selection criteria as Phase 1.
+Each phase uses consistent analytical sample selection criteria.
 
 The analysis reports, figures, and aggregate statistical outputs document the results of each project phase.
+
 ## Phase 3 — Statistical Inference
 
 Phase 3 extends the descriptive and probability analyses conducted in Phases 1 and 2 through statistical inference using NHANES data.
@@ -278,17 +303,22 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
 ### Completed Analyses
 
 - Analytical sample preparation and validation.
-- Survey-weighted population parameter estimation and unweighted sample benchmarks.
+- Survey-weighted population-oriented parameter estimation and unweighted sample benchmarks.
 - Empirical sampling distributions and standard error simulation.
 - Confidence intervals for means and proportions using IID and survey-weighted Taylor linearization methods.
 - Age-group mean difference confidence intervals using Welch's method and survey-weighted Taylor linearization.
-- Two-sided hypothesis tests for age-group and
-  diabetes-status differences in mean SBP using
-  Welch's t-test and survey-weighted Wald t-tests.
+- Two-sided hypothesis tests for age-group and diabetes-status differences in mean SBP using Welch's t-test and survey-weighted Wald t-tests.
+- Statistical interpretation of p-values.
+- Holm-Bonferroni multiple testing correction for the primary survey-weighted hypothesis family.
+- Bootstrap confidence interval estimation for mean and median SBP using IID and stratified PSU-level survey bootstrap methods.
+- Comparison of bootstrap confidence intervals with analytical benchmarks.
+- Bootstrap result reporting and visualization of sampling distributions and confidence intervals.
 
 ### Modular Architecture
 
 The Phase 3 implementation follows a modular architecture to improve readability, maintainability, reproducibility, and testability.
+
+Statistical estimation, input validation, data preparation, reporting, and visualization are separated into reusable functions.
 
 | Module | Responsibility |
 |---|---|
@@ -299,17 +329,18 @@ The Phase 3 implementation follows a modular architecture to improve readability
 | `src/phase3/sampling_distribution.py` | Sampling simulations, standard errors, and visualization |
 | `src/phase3/survey_utils.py` | Complex survey design and Taylor variance estimation |
 | `src/phase3/confidence_intervals.py` | Confidence interval calculation and visualization |
-| `tests/test_phase3.py` | Automated unit and regression tests |
 | `src/phase3/group_comparisons.py` | Two-group mean comparisons using Welch and survey-weighted Taylor confidence intervals |
+| `src/phase3/hypothesis_testing.py` | Two-sided hypothesis tests, p-values, statistical decisions, Holm correction, and visualization |
+| `src/phase3/bootstrap.py` | IID and survey bootstrap estimation, weighted medians, percentile confidence intervals, analytical comparisons, reporting, and visualization |
+| `tests/test_phase3.py` | Unit and regression tests for statistical inference |
 | `tests/test_group_comparisons.py` | Unit and regression tests for two-group statistical inference |
-| `src/phase3/hypothesis_testing.py` | Two-sided hypothesis tests, test statistics, p-values, and statistical decisions |
-| `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing, Holm-Bonferroni correction, and CSV p-value precision |
-| `src/phase3/bootstrap.py` | IID bootstrap, weighted median estimation, and stratified PSU-level survey bootstrap |
-| `src/phase3/bootstrap.py` | IID and survey bootstrap, weighted median estimation, percentile confidence intervals, and analytical benchmarks |
+| `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing, Holm correction, and CSV p-value precision |
 
 ### Analytical Sample
 
-The analytical sample contains 5,588 eligible adult participants. The full survey design frame contains 11,933 records with valid examination weights and survey design identifiers.
+The analytical sample contains 5,588 eligible adult participants.
+
+The full survey design frame contains 11,933 records with valid examination weights and survey design identifiers.
 
 The analysis accounts for:
 
@@ -317,6 +348,7 @@ The analysis accounts for:
 - Survey strata (`SDMVSTRA`)
 - Primary sampling units (`SDMVPSU`)
 - Domain-based Taylor linearization
+- Stratified PSU-level bootstrap resampling
 
 The analytical sample contains 15 strata and 30 stratum-PSU combinations, corresponding to 15 survey design degrees of freedom.
 
@@ -325,33 +357,176 @@ The analytical sample contains 15 strata and 30 stratum-PSU combinations, corres
 Install the required Python dependencies:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 Ensure that the required NHANES source files are available in the `data/raw/` directory.
 
-Run the Phase 3 analysis from the repository root:
+Run the main Phase 3 analysis from the repository root:
 
 ```bash
 python src/phase3_inference.py
 ```
 
-Numerical results are saved in the `outputs/` directory, while statistical visualizations are saved in the `figures/` directory.
-The current pipeline automatically performs analytical
-sample preparation, point estimation, sampling
-distribution simulations, confidence interval estimation,
-age-group mean comparisons, and hypothesis testing
-for age-group and diabetes-status differences in
-mean systolic blood pressure.
+The current pipeline automatically performs:
 
-All associated statistical tables and figures are
-generated automatically.
+- Analytical sample preparation and validation.
+- Point estimation.
+- Sampling distribution simulations.
+- Confidence interval estimation.
+- Age-group mean comparisons.
+- Hypothesis testing for age-group and diabetes-status differences in mean systolic blood pressure.
+- Multiple testing correction.
+
+The associated statistical tables and figures are generated automatically.
+
+Numerical results are saved in the `outputs/` directory, while statistical visualizations are saved in the `figures/` directory.
+
+Bootstrap analysis is currently executable independently. Integration into the main Phase 3 pipeline is in progress.
+
+### Hypothesis Testing Outputs
+
+The hypothesis testing analysis produces the following outputs:
+
+| Output | Description |
+|---|---|
+| `outputs/phase3_hypothesis_tests.csv` | Hypothesis test statistics, p-values, confidence intervals, and statistical decisions |
+| `figures/phase3_hypothesis_tests.png` | Visualization of age-group and diabetes-status mean differences and confidence intervals |
+| `figures/phase3_hypothesis_pvalues.png` | Visualization of hypothesis test p-values on a logarithmic scale |
+
+Both Welch's t-tests and survey-weighted Wald t-tests are reported.
+
+Holm-Bonferroni correction is applied to the two primary survey-weighted hypotheses.
+
+The IID tests are retained as educational and comparative benchmarks and are not included in the primary multiple testing family.
+
+Original and adjusted p-values are reported separately.
+
+P-values are not interpreted as probabilities that the null hypotheses are true, measures of effect size, or evidence of causation.
+
+### Bootstrap Confidence Intervals
+
+Bootstrap analysis is used to investigate the sampling variability of mean and median systolic blood pressure.
+
+The analysis includes two resampling approaches:
+
+1. **IID Bootstrap**
+
+   Individual observations are resampled with replacement from the analytical sample.
+
+   The unweighted mean and median are recalculated for each bootstrap replication.
+
+2. **Survey Bootstrap**
+
+   Primary sampling units are resampled within survey strata using a stratified PSU-level bootstrap procedure.
+
+   Replicate weights are constructed from the original NHANES examination weights, preserving the available survey design structure and analytical domain.
+
+   The survey-weighted mean and median are recalculated for each bootstrap replication.
+
+The bootstrap analysis uses:
+
+- 5,000 replications per resampling method.
+- Random seed: 42.
+- Nominal confidence level: 95%.
+- Percentile bootstrap confidence intervals.
+- Bootstrap standard error and bias estimation.
+- Analytical sample size: 5,588 participants.
+
+The survey-weighted median is calculated using the inverse weighted empirical cumulative distribution function.
+
+Bootstrap confidence intervals are compared with the following analytical benchmarks:
+
+- IID analytical t-based confidence interval for the mean.
+- IID order-statistic confidence interval for the median.
+- Survey-weighted Taylor linearization confidence interval for the mean.
+
+The order-statistic confidence interval is constructed using binomial probabilities. Its theoretical confidence level is reported under the continuous IID assumption, while tied observations may affect the actual coverage.
+
+The stratified PSU-level survey bootstrap is a design-aware approximation based on the available NHANES sampling information rather than a complete reconstruction of the original sampling design.
+
+Taylor linearization remains the primary analytical benchmark for survey-weighted mean inference.
+
+#### Running Bootstrap Analysis Independently
+
+Execute the following command from the repository root:
+
+```bash
+python -c "from src.phase3.data_preparation import prepare_data; from src.phase3.bootstrap import run_bootstrap_analysis; run_bootstrap_analysis(prepare_data())"
+```
+
+The analysis calculates bootstrap confidence intervals, analytical benchmarks, numerical summaries, and statistical visualizations.
+
+#### Bootstrap Results
+
+The following table summarizes the established confidence interval results.
+
+All estimates and confidence interval bounds are expressed in mmHg.
+
+| Parameter | Method | Estimate | Lower CI | Upper CI | CI Width |
+|---|---|---:|---:|---:|---:|
+| Mean SBP | IID Bootstrap Percentile | 122.7434 | 122.2889 | 123.2060 | 0.9170 |
+| Mean SBP | IID analytical t | 122.7434 | 122.2730 | 123.2138 | 0.9408 |
+| Mean SBP | Survey Bootstrap Percentile | 121.0218 | 120.3650 | 121.7439 | 1.3789 |
+| Mean SBP | Survey Taylor | 121.0218 | 120.2733 | 121.7703 | 1.4970 |
+| Median SBP | IID Bootstrap Percentile | 120.3333 | 119.6667 | 120.6667 | 1.0000 |
+| Median SBP | IID Order-statistic | 120.3333 | 119.6667 | 120.6667 | 1.0000 |
+| Median SBP | Survey Bootstrap Percentile | 119.0000 | 118.3333 | 119.6667 | 1.3333 |
+
+For mean SBP, the survey bootstrap confidence interval is approximately 50.37% wider than the IID bootstrap confidence interval.
+
+For median SBP, the survey bootstrap confidence interval is approximately 33.33% wider than the IID bootstrap confidence interval.
+
+These results demonstrate the differences in estimated uncertainty between the unweighted IID and survey-weighted bootstrap approaches in the analyzed sample.
+
+The similarity between bootstrap and analytical confidence intervals provides a numerical consistency check but does not independently establish nominal confidence interval coverage.
+
+#### Bootstrap Outputs
+
+| Output | Description |
+|---|---|
+| `outputs/phase3_bootstrap_intervals.csv` | Seven bootstrap and analytical confidence interval results, including estimates, standard errors, bias estimates, and statistical metadata |
+| `figures/phase3_bootstrap_distributions.png` | IID and survey bootstrap sampling distributions for mean and median SBP |
+| `figures/phase3_bootstrap_comparisons.png` | Comparison of bootstrap and analytical confidence intervals |
+
+Numerical results are exported using up to 15 significant digits.
+
+Fields that are not applicable to a particular statistical method are stored as missing values rather than zeros.
+
+#### Bootstrap Sampling Distributions
+
+![Bootstrap Sampling Distributions](figures/phase3_bootstrap_distributions.png)
+
+The figure compares the empirical bootstrap sampling distributions of mean and median SBP under IID and survey-weighted resampling.
+
+The red vertical lines indicate the original point estimates.
+
+The dashed black lines indicate the lower and upper percentile confidence interval bounds.
+
+The bootstrap mean distributions are approximately bell-shaped, whereas the median distributions exhibit discrete peaks associated with repeated observed SBP values and the properties of median estimation.
+
+The histogram axes and bin widths may differ across panels. Numerical standard errors and confidence interval widths therefore provide more appropriate comparisons of sampling variability.
+
+#### Bootstrap and Analytical Confidence Interval Comparison
+
+![Bootstrap Confidence Interval Comparison](figures/phase3_bootstrap_comparisons.png)
+
+The figure compares bootstrap confidence intervals with their corresponding analytical benchmarks.
+
+- Gray indicates unweighted IID methods.
+- Blue indicates survey-weighted methods.
+- Circular markers indicate bootstrap estimates.
+- Diamond-shaped markers indicate analytical benchmarks.
+- Horizontal lines indicate 95% confidence intervals.
+
+The results illustrate the impact of weighting and survey design on point estimates and estimated sampling uncertainty.
+
+Differences between IID and survey-weighted estimates are descriptive comparisons and should not be interpreted as formal hypothesis tests between the estimators.
 
 ### Automated Testing
 
-The project includes 47 automated tests implemented
-using Python's built-in `unittest` framework,
-consisting of 31 unit tests and 16 regression tests.
+The project currently includes 47 automated tests implemented using Python's built-in `unittest` framework, consisting of 31 unit tests and 16 regression tests.
+
 The tests cover:
 
 - Weighted mean calculations.
@@ -374,9 +549,6 @@ The tests cover:
 - Regression checks for age and diabetes hypothesis tests.
 - Consistency between hypothesis tests and confidence intervals.
 - Preservation of very small p-values during CSV export.
-- Holm-Bonferroni adjustment for the two primary
-  survey-weighted hypothesis tests, with original
-  and adjusted p-values reported separately.
 - Numerical correctness of Holm-Bonferroni adjustment.
 - Preservation of original hypothesis order.
 - Monotonicity and boundary behavior of adjusted p-values.
@@ -385,6 +557,7 @@ The tests cover:
 - Preservation of original unadjusted test results.
 - Regression checks for Holm-adjusted NHANES p-values.
 - Preservation of adjusted p-value precision during CSV export.
+
 Run all tests from the repository root:
 
 ```bash
@@ -393,22 +566,41 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 The NHANES regression tests require the original source datasets to be available locally.
 
+All 47 existing tests continue to pass following the implementation of bootstrap estimation, confidence intervals, reporting, and visualization.
+
+Dedicated bootstrap unit and regression tests will be added before the bootstrap task is finalized.
+
 ### Reproducibility
 
 A centralized configuration module controls statistical settings, file paths, and simulation parameters.
 
 Sampling distribution simulations use a fixed random seed of 42 and 5,000 replications for each sample size.
 
+Bootstrap simulations use a fixed random seed of 42 and 5,000 replications for each resampling method.
+
+Statistical calculations and visualization functions are separated to support numerical validation and prevent unnecessary repetition of simulations.
+
+Bootstrap results are calculated once per analysis run and reused for numerical reporting and figure generation.
+
 The refactoring process was accompanied by regression tests to verify that previously established numerical results were preserved.
 
 ### Statistical Considerations
 
-Unweighted IID analyses are included as educational and comparative benchmarks. Survey-weighted estimates and Taylor standard errors account for the available NHANES sampling design information.
+Unweighted IID analyses are included as educational and comparative benchmarks.
+
+Survey-weighted estimates and Taylor standard errors account for the available NHANES sampling design information.
+
+The survey bootstrap preserves the available stratification and PSU structure through design-aware resampling and replicate weight construction.
+
+However, the survey bootstrap is an approximation and does not reproduce every aspect of the original NHANES sampling design.
 
 Complete-case selection may introduce additional selection bias, which is not necessarily eliminated by applying the original sampling weights.
 
 High SBP is operationally defined as a mean systolic blood pressure of at least 130 mmHg and should not be interpreted as a clinical diagnosis of hypertension.
 
+Statistical significance should not be interpreted as evidence of practical importance or causation.
+
+The observational nature of NHANES and potential confounding variables should be considered when interpreting statistical associations.
 
 ### Phase 3 Status
 
@@ -424,36 +616,35 @@ Phase 3 is currently under development.
   - [x] Survey-weighted Taylor confidence interval.
   - [x] Result tables and visualization.
   - [x] Pipeline integration.
-  - [x] Automated testing and numerical validation. 
+  - [x] Automated testing and numerical validation.
 - [x] Hypothesis testing.
   - [x] Research hypotheses and statistical design.
-  - [x] Test statistic and p-value implementation.  
+  - [x] Test statistic and p-value implementation.
   - [x] Age-group hypothesis tests.
   - [x] Diabetes-status hypothesis tests.
   - [x] Result tables and visualization.
   - [x] Pipeline integration.
   - [x] Automated testing and numerical validation.
-- [ ] P-value interpretation.
+- [x] P-value interpretation.
   - [x] Statistical interpretation of p-values.
   - [x] Multiple testing correction.
   - [x] Numerical validation of adjusted p-values.
   - [x] Final documentation and interpretation.
 - [ ] Bootstrap confidence intervals.
   - [x] Statistical design and parameter selection.
-  - [ ] IID and survey bootstrap implementation.
+  - [x] IID and survey bootstrap implementation.
   - [x] Confidence interval estimation and comparison.
-  - [ ] Result tables and visualization.
+  - [x] Result tables and visualization.
   - [ ] Pipeline integration.
   - [ ] Automated testing and numerical validation.
   - [ ] Final documentation and interpretation.
 - [ ] Analysis of variance.
 - [ ] Effect size and practical significance.
 - [ ] Final Phase 3 report.
+
 ### Phase 3 Report
 
-The ongoing statistical analysis, methodological
-explanations, numerical results, and interpretations
-are documented in:
+The ongoing statistical analysis, methodological explanations, numerical results, and interpretations are documented in:
 
 [Phase 3 Draft Report](reports/phase3_draft.md)
 
