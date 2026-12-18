@@ -55,6 +55,7 @@ NHANES-Statistical-Analysis/
 │   ├── test_phase3.py
 │   ├── test_group_comparisons.py
 │   └── test_hypothesis_testing.py
+│   └── test_bootstrap.py
 ├── outputs/
 ├── figures/
 ├── reports/
@@ -335,6 +336,7 @@ Statistical estimation, input validation, data preparation, reporting, and visua
 | `tests/test_phase3.py` | Unit and regression tests for statistical inference |
 | `tests/test_group_comparisons.py` | Unit and regression tests for two-group statistical inference |
 | `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing, Holm correction, and CSV p-value precision |
+| `tests/test_bootstrap.py` | Unit and regression tests for bootstrap estimation, confidence intervals, survey design preservation, reproducibility, input validation, and CSV export precision |
 
 ### Analytical Sample
 
@@ -530,7 +532,16 @@ Differences between IID and survey-weighted estimates are descriptive comparison
 
 ### Automated Testing
 
-The project currently includes 47 automated tests implemented using Python's built-in `unittest` framework, consisting of 31 unit tests and 16 regression tests.
+The project currently includes 77 automated tests implemented
+using Python's built-in `unittest` framework, consisting of
+50 unit tests and 27 regression tests.
+| Test module | Unit tests | Regression tests | Total |
+|---|---:|---:|---:|
+| Statistical inference | 7 | 9 | 16 |
+| Group comparisons | 7 | 2 | 9 |
+| Hypothesis testing and Holm correction | 17 | 5 | 22 |
+| Bootstrap inference | 19 | 11 | 30 |
+| **Total** | **50** | **27** | **77** |
 
 The tests cover:
 
@@ -562,6 +573,27 @@ The tests cover:
 - Preservation of original unadjusted test results.
 - Regression checks for Holm-adjusted NHANES p-values.
 - Preservation of adjusted p-value precision during CSV export.
+- Weighted median estimation under equal and unequal weights.
+- Weighted median invariance to common weight scaling.
+- Handling of unsorted observations.
+- Validation of invalid values and sampling weights.
+- IID bootstrap output structure and replication counts.
+- IID bootstrap reproducibility.
+- Bootstrap behavior for constant observations.
+- Stratified PSU-level survey bootstrap resampling.
+- Preservation of the analytical survey domain.
+- Survey bootstrap reproducibility.
+- Validation of unsupported survey design structures.
+- Preservation of original bootstrap inputs.
+- Regression checks for NHANES bootstrap point estimates.
+- Regression checks for bootstrap standard errors.
+- Regression checks for all seven confidence intervals.
+- Confidence interval width consistency.
+- Bootstrap bias calculation.
+- Order-statistic confidence interval ranks and theoretical coverage.
+- Preservation of bootstrap configuration metadata.
+- Preservation of analytical benchmark degrees of freedom.
+- Preservation of numerical precision and missing values during CSV export.
 
 Run all tests from the repository root:
 
@@ -571,9 +603,16 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 The NHANES regression tests require the original source datasets to be available locally.
 
-All 47 existing tests continue to pass following the implementation of bootstrap estimation, confidence intervals, reporting, and visualization.
+The bootstrap test suite includes 30 dedicated automated tests,
+consisting of 19 unit tests and 11 regression tests.
 
-Dedicated bootstrap unit and regression tests will be added before the bootstrap task is finalized.
+All 77 automated tests pass, confirming the preservation of
+previously established statistical results and the numerical
+consistency of the bootstrap implementation.
+
+The complete Phase 3 pipeline has also been executed successfully,
+with no unintended changes to previously generated statistical
+outputs and figures.
 
 ### Reproducibility
 
@@ -641,7 +680,7 @@ Phase 3 is currently under development.
   - [x] Confidence interval estimation and comparison.
   - [x] Result tables and visualization.
   - [x] Pipeline integration.
-  - [ ] Automated testing and numerical validation.
+  - [x] Automated testing and numerical validation.
   - [ ] Final documentation and interpretation.
 - [ ] Analysis of variance.
 - [ ] Effect size and practical significance.
