@@ -859,10 +859,7 @@ class TestBootstrapRegression(unittest.TestCase):
                 output_path.is_file()
             )
 
-            exported = pd.read_csv(
-                output_path,
-                float_precision="round_trip",
-            )
+            exported = pd.read_csv(output_path)
 
         self.assertEqual(
             len(exported),
