@@ -742,6 +742,7 @@ Phase 3 execution pipeline.
 Pipeline execution preserved all previously tracked
 statistical outputs and figures.
 
+
 #### Implementation Plan
 
 - [x] Statistical design and hypothesis definition.
@@ -752,22 +753,18 @@ statistical outputs and figures.
 - [x] Pairwise comparisons and Holm correction.
 - [x] Numerical result export and visualization.
 - [x] Phase 3 pipeline integration.
-- [ ] Automated testing and numerical validation.
+- [x] Automated testing and numerical validation.
 - [ ] Final statistical interpretation and documentation.
 
-**Status:** Statistical design, descriptive statistics,
-assumption assessment, classical ANOVA, Welch ANOVA,
-survey-weighted Wald inference, post-hoc pairwise
-comparisons with Holm correction, numerical reporting,
-visualization, and pipeline integration have been
-implemented successfully.
+**Status:** The ANOVA implementation, statistical reporting,
+visualization, pipeline integration, automated testing,
+and numerical validation are complete.
 
-The complete Phase 3 pipeline has been executed
-without unintended changes to previously tracked
-statistical outputs and figures.
+All 20 dedicated ANOVA tests and all 97 project tests
+passed successfully.
 
-Dedicated ANOVA automated tests and final statistical
-documentation remain pending.
+Final statistical interpretation and documentation
+remain pending.
 
 ### 12.9. Software Architecture and Validation
 
@@ -834,8 +831,11 @@ The complete implemented Phase 3 pipeline, including
 bootstrap inference and ANOVA, has been executed
 successfully.
 
-The project currently includes 77 automated tests implemented
-using Python's built-in `unittest` framework.
+The project includes 97 automated tests implemented using
+Python's built-in `unittest` framework.
+
+The test suite consists of 63 unit tests and
+34 regression tests.
 
 | Test module | Unit tests | Regression tests | Total |
 |---|---:|---:|---:|
@@ -843,7 +843,8 @@ using Python's built-in `unittest` framework.
 | Group comparisons | 7 | 2 | 9 |
 | Hypothesis testing and Holm correction | 17 | 5 | 22 |
 | Bootstrap inference | 19 | 11 | 30 |
-| **Total** | **50** | **27** | **77** |
+| ANOVA | 13 | 7 | 20 |
+| **Total** | **63** | **34** | **97** |
 
 The test suite verifies:
 
@@ -860,13 +861,26 @@ The test suite verifies:
 - Validation of invalid statistical inputs.
 - Preservation of numerical precision during CSV export.
 - Preservation of established NHANES regression results.
+- Classical and Welch one-way ANOVA.
+- Variance homogeneity assessment.
+- Survey-weighted group mean estimation.
+- Taylor covariance matrix estimation.
+- Survey-weighted Wald F-test.
+- Post-hoc pairwise comparisons.
+- Separate Holm-Bonferroni multiple testing families.
+- ANOVA input validation and undefined statistical conditions.
+- Preservation of established NHANES ANOVA results.
+- ANOVA CSV output structure and numerical precision.
 
-All 77 existing automated tests continue to pass following
-the implementation of classical ANOVA, Welch ANOVA,
-the survey-weighted Wald F-test, and post-hoc pairwise
-comparisons.
+##### Preliminary ANOVA Validation
 
-Preliminary numerical validation has confirmed consistency
+All 77 previously implemented automated tests passed
+throughout the development of classical ANOVA, Welch ANOVA,
+the survey-weighted Wald F-test, post-hoc pairwise
+comparisons, reporting, visualization, and pipeline
+integration.
+
+Preliminary numerical validation confirmed consistency
 between the survey-weighted ANOVA covariance estimates
 and existing pairwise mean difference estimators.
 
@@ -874,26 +888,103 @@ Welch pairwise test statistics and p-values agree with
 SciPy, and Holm-adjusted p-values were verified using
 manual calculations within each comparison family.
 
-The independent ANOVA analysis has been executed
+The independent ANOVA analysis was executed
 successfully, generating six numerical output files
 and four statistical figures.
 
-All 77 existing automated tests continue to pass
-following the implementation of ANOVA reporting
-and visualization.
-
-The ANOVA module has been successfully integrated into
+The ANOVA module was subsequently integrated into
 the main Phase 3 pipeline.
 
-All 77 existing automated tests continue to pass,
-and previously tracked statistical results and
-figures remain unchanged following execution.
+The complete pipeline was executed successfully,
+preserving previously tracked statistical results
+and figures.
 
-Dedicated ANOVA unit and regression tests will be
-implemented in the subsequent development stage.
+##### Dedicated ANOVA Testing
 
-The complete test suite can be executed from the
-repository root:
+The ANOVA test suite is implemented in:
+
+`tests/test_anova.py`
+
+The suite contains 20 dedicated automated tests,
+consisting of 13 unit tests and 7 regression tests.
+
+Unit tests use controlled synthetic data to verify
+statistical calculations, input validation,
+survey-weighted estimators, Taylor covariance
+estimation, and undefined statistical conditions.
+
+Regression tests verify the established statistical
+results obtained from the NHANES analytical sample.
+
+The regression tests cover smoking-group descriptive
+statistics, variance homogeneity assessment, classical
+ANOVA decomposition, omnibus test results, survey-weighted
+Taylor covariance estimates, post-hoc pairwise comparisons,
+and Holm-adjusted statistical decisions.
+
+CSV export tests verify the expected output structure,
+number of records, column names, and preservation of
+numerical precision.
+
+##### Test Architecture and Output Isolation
+
+The ANOVA test implementation follows the existing
+modular software architecture.
+
+Synthetic test datasets are constructed using reusable
+helper functions to avoid duplicated test data.
+
+The statistical analysis is executed once for ANOVA
+regression testing, and the resulting tables are reused
+across individual regression tests.
+
+An isolated temporary output directory is used to
+prevent the regression tests from modifying previously
+generated statistical output files.
+
+Visualization functions are mocked during regression
+testing to prevent unnecessary figure generation and
+modification of tracked project figures.
+
+Temporary files are removed automatically after
+the regression tests are completed.
+
+This approach improves testing efficiency while
+maintaining separation between statistical validation
+and result presentation.
+
+The automated tests validate statistical results and
+numerical output files. They do not independently
+evaluate the visual quality of generated figures.
+
+##### Automated Test Results
+
+Following the implementation of the dedicated ANOVA
+test suite, the total number of automated tests
+increased from 77 to 97.
+
+All 20 dedicated ANOVA tests and all 97 project tests
+passed successfully.
+
+The complete test suite was executed in 3.150 seconds
+during the current local verification run.
+
+The recorded execution time is specific to the current
+execution environment and may differ across systems.
+
+The test run did not modify previously tracked source
+code, statistical output files, or figures.
+
+##### Running the Automated Tests
+
+The dedicated ANOVA test suite can be executed from
+the repository root:
+
+```bash
+python -m unittest discover -s tests -p "test_anova.py" -v
+```
+
+The complete test suite can be executed using:
 
 ```bash
 python -m unittest discover -s tests -v
@@ -935,7 +1026,7 @@ confidence interval coverage.
   - [x] Pairwise comparisons and multiple testing correction.
   - [x] Result tables and visualization.
   - [x] Pipeline integration.
-  - [ ] Automated testing and numerical validation.
+  - [x] Automated testing and numerical validation.
   - [ ] Final documentation and interpretation.
 - [ ] Effect size and practical significance.
 - [ ] Final Phase 3 report and validation.
@@ -950,8 +1041,14 @@ pipeline integration have been implemented.
 
 The complete Phase 3 pipeline has been executed successfully.
 
-The next development step is the implementation of
-dedicated ANOVA unit and regression tests.
+Dedicated ANOVA unit and regression tests have also
+been implemented successfully.
+
+All 97 automated tests passed, including 20 dedicated
+tests for ANOVA statistical inference.
+
+The next development step is the final statistical
+interpretation and documentation of the ANOVA results.
 
 Effect size assessment and final Phase 3 validation
 remain pending.
@@ -973,7 +1070,7 @@ Phase 3 — Task 3.8: Analysis of Variance.
 The statistical design, descriptive group comparisons,
 assumption assessment, classical ANOVA, Welch ANOVA,
 survey-weighted Wald F-test, and post-hoc pairwise
-comparisons have been implemented and preliminarily
+comparisons have been implemented and numerically
 validated.
 
 Survey-weighted inference is prioritized for
@@ -993,8 +1090,23 @@ The complete pipeline has been executed successfully,
 preserving previously tracked statistical outputs
 and figures.
 
-The next development step is the implementation of
-dedicated ANOVA unit and regression tests.
+The dedicated ANOVA test suite has been implemented
+and successfully executed.
+
+The project currently contains 97 passing automated
+tests, consisting of 63 unit tests and 34 regression
+tests.
+
+The dedicated ANOVA test suite includes 13 unit tests
+and 7 regression tests.
+
+The current development stage focuses on the final
+statistical interpretation and documentation of the
+ANOVA results.
+
+Effect size and practical significance assessment
+will be conducted after the finalization of the
+ANOVA task.
 
 The ongoing Phase 3 analysis is documented in:
 

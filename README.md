@@ -360,6 +360,7 @@ Statistical estimation, input validation, data preparation, reporting, and visua
 | `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing, Holm correction, and CSV p-value precision |
 | `tests/test_bootstrap.py` | Unit and regression tests for bootstrap estimation, confidence intervals, survey design preservation, reproducibility, input validation, and CSV export precision |
 | `src/phase3/anova.py` | Smoking-group descriptive statistics, assumption assessment, classical and Welch ANOVA, survey-weighted Wald F-test, Taylor covariance estimation, post-hoc pairwise comparisons, Holm correction, result reporting, and visualization |
+| `tests/test_anova.py` | Unit and regression tests for classical and Welch ANOVA, survey-weighted Wald inference, Taylor covariance estimation, post-hoc comparisons, Holm correction, and CSV export |
 
 ### Analytical Sample
 
@@ -657,8 +658,8 @@ The validation included:
 
 All 77 existing automated tests continue to pass.
 
-Dedicated ANOVA unit and regression tests will be added
-during the subsequent testing stage.
+Dedicated ANOVA unit and regression tests have subsequently
+been implemented to verify the established numerical results.
 
 #### Post-hoc Pairwise Comparisons
 
@@ -866,14 +867,18 @@ analyses and ANOVA.
 All previously tracked statistical outputs and
 figures remain unchanged following execution.
 
-Dedicated ANOVA unit and regression tests remain
-to be implemented.
+Dedicated ANOVA unit and regression tests have been
+implemented successfully.
+
+All 20 ANOVA tests and all 97 existing project tests
+passed, providing evidence of numerical consistency
+and preservation of established statistical results.
 
 ### Automated Testing
 
-The project currently includes 77 automated tests implemented
+The project currently includes 97 automated tests implemented
 using Python's built-in `unittest` framework, consisting of
-50 unit tests and 27 regression tests.
+63 unit tests and 34 regression tests.
 
 | Test module | Unit tests | Regression tests | Total |
 |---|---:|---:|---:|
@@ -881,7 +886,8 @@ using Python's built-in `unittest` framework, consisting of
 | Group comparisons | 7 | 2 | 9 |
 | Hypothesis testing and Holm correction | 17 | 5 | 22 |
 | Bootstrap inference | 19 | 11 | 30 |
-| **Total** | **50** | **27** | **77** |
+| ANOVA | 13 | 7 | 20 |
+| **Total** | **63** | **34** | **97** |
 The tests cover:
 
 - Weighted mean calculations.
@@ -933,6 +939,21 @@ The tests cover:
 - Preservation of bootstrap configuration metadata.
 - Preservation of analytical benchmark degrees of freedom.
 - Preservation of numerical precision and missing values during CSV export.
+- Smoking-group extraction and input validation.
+- Smoking-group descriptive statistics.
+- Brown-Forsythe variance homogeneity assessment.
+- Classical ANOVA sums of squares and F-statistic.
+- Welch ANOVA test statistics and degrees of freedom.
+- Survey-weighted group means and Taylor covariance estimation.
+- Preservation of survey analytical domains.
+- Survey-weighted Wald F-test calculations.
+- Detection of singular contrast covariance matrices.
+- Survey-weighted group confidence intervals.
+- Validation of inconsistent analytical group counts.
+- Regression checks for NHANES omnibus ANOVA results.
+- Pairwise mean differences and Holm-adjusted p-values.
+- Preservation of separate multiple testing families.
+- ANOVA CSV output structure and numerical precision.
 
 Run all tests from the repository root:
 
@@ -964,8 +985,33 @@ Holm-adjusted p-values were also validated independently
 within each smoking-status comparison family using
 manual calculations.
 
-Dedicated ANOVA unit and regression tests are planned for
-a subsequent development stage.
+The ANOVA test suite includes 20 dedicated automated tests,
+consisting of 13 unit tests and 7 regression tests.
+
+Unit tests use controlled synthetic data to verify statistical
+calculations, survey covariance estimation, input validation,
+and undefined statistical conditions.
+
+Regression tests verify the established NHANES results,
+including smoking-group estimates, omnibus tests, Taylor
+covariance estimates, pairwise comparisons, and Holm-adjusted
+statistical decisions.
+
+ANOVA regression tests execute the analysis once and reuse
+the resulting statistical tables.
+
+CSV export is tested using a temporary output directory,
+while visualization functions are mocked to prevent
+unnecessary figure generation and modification of tracked
+project outputs.
+
+All 97 automated tests passed successfully in 3.150 seconds
+during the current verification run.
+
+Successful automated testing provides evidence of software
+correctness and numerical consistency under the tested
+conditions. It does not independently establish the validity
+of all statistical assumptions.
 
 The complete Phase 3 pipeline has also been executed successfully,
 with no unintended changes to previously generated statistical
@@ -1047,7 +1093,7 @@ Phase 3 is currently under development.
   - [x] Pairwise comparisons and multiple testing correction.
   - [x] Result tables and visualization.
   - [x] Pipeline integration.
-  - [ ] Automated testing and numerical validation.
+  - [x] Automated testing and numerical validation.
   - [ ] Final documentation and interpretation.
 - [ ] Effect size and practical significance.
 - [ ] Final Phase 3 report.
