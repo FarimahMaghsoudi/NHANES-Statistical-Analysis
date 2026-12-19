@@ -1,7 +1,7 @@
 
 # PROJECT_CARD — Route A: NHANES 2021–2023
 
-**Status:** Phases 1 and 2 analyses completed. Phase 3 statistical inference is in progress, with Tasks 3.1–3.7 implemented and numerically validated. Bootstrap confidence interval analysis is complete. The project currently has 77 passing automated tests. Topic approval status to be confirmed.
+**Status:** Phases 1 and 2 analyses completed. Phase 3 statistical inference is in progress, with Tasks 3.1–3.7 implemented and numerically validated. Classical ANOVA, Welch ANOVA, and the survey-weighted Wald F-test have been implemented and preliminarily validated as part of Task 3.8. The project currently has 77 passing automated tests. Topic approval status to be confirmed.
 
 ## 1. Dataset and selected files
 
@@ -458,7 +458,7 @@ classical ANOVA with sampling weights simply added.
 #### Assumption Assessment
 
 The following assumptions and data characteristics
-will be examined:
+were examined:
 
 - Valid quantitative outcome.
 - Mutually exclusive group membership.
@@ -470,15 +470,34 @@ will be examined:
 - Independence limitations associated with NHANES
   clustered sampling.
 
-Diagnostic methods include:
+Diagnostic methods included:
 
 - Group descriptive statistics.
 - Boxplots.
 - Q-Q plots.
 - Median-centered Levene test (Brown-Forsythe test).
 
-Potential outliers will not be automatically removed
-from the analytical sample.
+The Brown-Forsythe test produced the following results:
+
+| Statistic | Value |
+|---|---:|
+| Test statistic | 2.866771 |
+| P-value | 0.056966 |
+| Significance level | 0.05 |
+| Decision | Fail to reject H0 |
+
+The test did not provide sufficient evidence against
+variance homogeneity at the 0.05 significance level.
+
+However, this result does not establish that the group
+variances are equal.
+
+The Q-Q plots indicate departures from normality,
+particularly in the upper tails of the within-group
+residual distributions.
+
+Potential outliers were retained in the analytical
+sample rather than automatically removed.
 
 Classical and Welch ANOVA are retained as educational
 IID benchmarks rather than primary population inference
@@ -538,6 +557,22 @@ regression analysis in Phase 4.
 The observational nature of the NHANES data prevents
 causal conclusions from these group comparisons alone.
 
+#### Survey-Weighted Group Estimates
+
+Survey-weighted group means and their standard errors
+were estimated using domain-based Taylor linearization.
+
+| Smoking Status | N | Weighted Mean (mmHg) | Standard Error |
+|---|---:|---:|---:|
+| Never | 3295 | 119.665431 | 0.510448 |
+| Former | 1459 | 123.488900 | 0.465643 |
+| Current | 834 | 122.901268 | 0.659824 |
+
+The reported group counts represent unweighted
+analytical sample sizes.
+
+The full survey design frame contains 11,933 records,
+including 5,588 participants in the analytical domain.
 
 #### Preliminary Omnibus Test Results
 
@@ -545,34 +580,71 @@ causal conclusions from these group comparisons alone.
 |---|---:|---:|---:|---:|
 | Classical One-Way ANOVA | 20.386398 | 2 | 5585 | 1.508208511e-09 |
 | Welch One-Way ANOVA | 19.778168 | 2 | 1982.398313 | 3.126254702e-09 |
+| Survey-Weighted Wald F-test | 18.527924 | 2 | 15 | 8.854478707e-05 |
 
-Both unweighted methods reject the null hypothesis
-of equal group means at the 0.05 significance level.
+All three methods reject the null hypothesis of equal
+group means at the 0.05 significance level.
 
-The agreement between the two methods indicates that
-the omnibus conclusion is robust to the unequal-variance
-alternative considered by Welch ANOVA.
+The agreement between classical and Welch ANOVA indicates
+that the omnibus conclusion is unchanged under the
+unequal-variance alternative considered by Welch ANOVA.
 
-However, these results do not account for the original
-NHANES complex survey design.
+The survey-weighted Wald F-test additionally accounts
+for the available NHANES complex sampling design.
 
-The statistical significance of individual group
-differences has not yet been established.
+The ordinary Wald F approximation with survey design
+degrees of freedom is used.
 
-Survey-weighted omnibus inference and pairwise
-comparisons remain to be implemented.
+Survey-weighted inference is prioritized for
+population-oriented interpretation.
 
-Both ANOVA calculations have been numerically
+The omnibus results do not identify which specific
+pairs of smoking groups differ significantly.
+
+Post-hoc pairwise comparisons with Holm-Bonferroni
+correction remain to be implemented.
+
+#### Preliminary Numerical Validation
+
+Classical and Welch ANOVA calculations were numerically
 validated against SciPy.
+
+The survey-weighted Wald F-test was preliminarily
+validated using the following checks:
+
+- Preservation of the full survey design frame.
+- Preservation of analytical group counts.
+- Symmetry of the Taylor covariance matrix.
+- Consistency between variances and standard errors.
+- Positive definiteness of the contrast covariance matrix.
+- Preservation of survey design degrees of freedom.
+- Consistency with existing survey-weighted pairwise
+  mean difference estimators.
+
+The covariance-based pairwise estimates were compared
+with the existing `survey_mean_difference_ci` function.
+
+| Comparison | Mean Difference (mmHg) | Standard Error |
+|---|---:|---:|
+| Former minus Never | 3.82346873 | 0.74042611 |
+| Current minus Never | 3.23583718 | 0.73948969 |
+| Current minus Former | -0.58763155 | 0.91128232 |
+
+All preliminary numerical checks passed.
+
+All 77 existing automated tests also continue to pass.
+
+Dedicated ANOVA unit and regression tests remain
+to be implemented.
 
 
 #### Implementation Plan
 
 - [x] Statistical design and hypothesis definition.
-- [ ] Group descriptive statistics and assumption assessment.
+- [x] Group descriptive statistics and assumption assessment.
 - [x] Classical one-way ANOVA.
 - [x] Welch one-way ANOVA.
-- [ ] Survey-weighted Wald F-test.
+- [x] Survey-weighted Wald F-test.
 - [ ] Pairwise comparisons and Holm correction.
 - [ ] Numerical result export and visualization.
 - [ ] Phase 3 pipeline integration.
@@ -580,9 +652,13 @@ validated against SciPy.
 - [ ] Final statistical interpretation and documentation.
 
 **Status:** Statistical design, descriptive statistics,
-assumption assessment, classical ANOVA, and Welch ANOVA
-completed. Survey-weighted inference and pairwise
-comparisons remain pending.
+assumption assessment, classical ANOVA, Welch ANOVA,
+and survey-weighted Wald inference have been implemented
+and preliminarily validated.
+
+Post-hoc pairwise comparisons, numerical reporting,
+visualization, pipeline integration, dedicated automated
+tests, and final documentation remain pending.
 
 ### 12.9. Software Architecture and Validation
 
@@ -612,10 +688,16 @@ The implementation follows these principles:
 - Reproducible simulations using fixed random seeds.
 - Automated numerical validation.
 
-Existing statistical modules will be reused when
-implementing ANOVA, particularly the survey estimation,
-two-group comparison, hypothesis testing, and multiple
-testing correction utilities.
+The ANOVA implementation reuses existing survey estimation
+and Taylor variance utilities to calculate weighted group
+means and their covariance matrix.
+
+Existing two-group comparison, hypothesis testing, and
+multiple testing correction utilities will also be reused
+when implementing post-hoc pairwise comparisons.
+
+This approach avoids duplicated statistical computations
+and unnecessary abstractions.
 
 Additional software dependencies will only be introduced
 when necessary.
@@ -652,9 +734,17 @@ The test suite verifies:
 - Preservation of numerical precision during CSV export.
 - Preservation of established NHANES regression results.
 
+All 77 existing automated tests continue to pass following
+the implementation of classical ANOVA, Welch ANOVA, and
+the survey-weighted Wald F-test.
+
+Preliminary numerical validation has confirmed consistency
+between the survey-weighted ANOVA covariance estimates
+and existing pairwise mean difference estimators.
+
 Dedicated ANOVA unit and regression tests will be added
-following the implementation of the corresponding
-statistical methods.
+following the implementation of post-hoc comparisons
+and the associated reporting functions.
 
 The complete test suite can be executed from the
 repository root:
@@ -695,7 +785,7 @@ confidence interval coverage.
   - [x] Statistical design and hypothesis definition.
   - [x] Group descriptive statistics and assumption assessment.
   - [x] Classical and Welch one-way ANOVA.
-  - [ ] Survey-weighted Wald F-test.
+  - [x] Survey-weighted Wald F-test.
   - [ ] Pairwise comparisons and multiple testing correction.
   - [ ] Result tables and visualization.
   - [ ] Pipeline integration.
@@ -705,10 +795,18 @@ confidence interval coverage.
 - [ ] Final Phase 3 report and validation.
 
 **Current status:** Bootstrap confidence interval analysis
-is complete. Classical and Welch one-way ANOVA have been
-implemented and numerically validated. Survey-weighted
-Wald inference is the next development step. Pairwise
-comparisons and effect size assessment remain pending.
+is complete.
+
+Classical ANOVA, Welch ANOVA, and the survey-weighted
+Wald F-test have been implemented and preliminarily
+validated.
+
+The next development step is post-hoc pairwise comparisons
+with Holm-Bonferroni multiple testing correction.
+
+ANOVA reporting, pipeline integration, dedicated automated
+tests, effect size assessment, and final Phase 3 validation
+remain pending.
 
 ## 13. Current Project Status
 
@@ -719,6 +817,28 @@ comparisons and effect size assessment remain pending.
 | Phase 3 | Sampling, estimation, and statistical inference | In progress |
 | Phase 4 | Regression, correlation, and adjusted associations | Pending |
 | Phase 5 | Integration, robustness assessment, limitations, and final report | Pending |
+
+### Current Development Stage
+
+Phase 3 — Task 3.8: Analysis of Variance.
+
+The statistical design, descriptive group comparisons,
+assumption assessment, classical ANOVA, Welch ANOVA,
+and survey-weighted Wald F-test have been completed
+and preliminarily validated.
+
+The survey-weighted omnibus analysis is prioritized
+for population-oriented statistical inference.
+
+The next development step is the implementation of
+post-hoc pairwise comparisons across the three smoking
+status groups, with Holm-Bonferroni multiple testing
+correction applied separately to the unweighted and
+survey-weighted comparison families.
+
+The ongoing Phase 3 analysis is documented in:
+
+[Phase 3 Draft Report](reports/phase3_draft.md)
 
 ### Current Development Stage
 

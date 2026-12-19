@@ -50,12 +50,12 @@ NHANES-Statistical-Analysis/
 │       ├── confidence_intervals.py
 │       ├── group_comparisons.py
 │       ├── hypothesis_testing.py
-│       └── bootstrap.py
+│       ├── bootstrap.py
 │       └── anova.py
 ├── tests/
 │   ├── test_phase3.py
 │   ├── test_group_comparisons.py
-│   └── test_hypothesis_testing.py
+│   ├── test_hypothesis_testing.py
 │   └── test_bootstrap.py
 ├── outputs/
 ├── figures/
@@ -320,6 +320,11 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
 - Classical and Welch one-way ANOVA for comparing mean
   systolic blood pressure across smoking status groups,
   including numerical validation against SciPy.
+- Survey-weighted Wald F-test for comparing population-oriented
+  mean SBP across smoking status groups using Taylor covariance
+  estimation.
+- Preliminary numerical validation of survey-weighted group means,
+  covariance estimates, and pairwise mean differences.
 
 ### Modular Architecture
 
@@ -343,7 +348,7 @@ Statistical estimation, input validation, data preparation, reporting, and visua
 | `tests/test_group_comparisons.py` | Unit and regression tests for two-group statistical inference |
 | `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing, Holm correction, and CSV p-value precision |
 | `tests/test_bootstrap.py` | Unit and regression tests for bootstrap estimation, confidence intervals, survey design preservation, reproducibility, input validation, and CSV export precision |
-| `src/phase3/anova.py` | Smoking-group descriptive statistics, assumption assessment, classical and Welch one-way ANOVA, and diagnostic visualization |
+| `src/phase3/anova.py` | Smoking-group descriptive statistics, assumption assessment, classical and Welch ANOVA, survey-weighted Wald F-test, Taylor covariance estimation, and diagnostic visualization |
 
 ### Analytical Sample
 
@@ -537,6 +542,130 @@ The results illustrate the impact of weighting and survey design on point estima
 
 Differences between IID and survey-weighted estimates are descriptive comparisons and should not be interpreted as formal hypothesis tests between the estimators.
 
+### Analysis of Variance (ANOVA)
+
+The ANOVA analysis examines differences in mean systolic
+blood pressure across three smoking status groups:
+
+- Never smokers.
+- Former smokers.
+- Current smokers.
+
+The analytical sample contains 5,588 participants.
+
+#### Group Statistics and Assumption Assessment
+
+Descriptive statistics and diagnostic visualizations are
+used to examine group differences, within-group residual
+distributions, and variance homogeneity.
+
+The median-centered Levene test (Brown-Forsythe test)
+is used to assess variance homogeneity across groups.
+
+![SBP by Smoking Status](figures/phase3_anova_boxplot.png)
+
+![Normal Q-Q Plots](figures/phase3_anova_qqplots.png)
+
+The diagnostic plots indicate departures from normality,
+particularly in the upper tails of the within-group
+residual distributions.
+
+Classical ANOVA and Welch ANOVA are retained as
+unweighted comparative benchmarks.
+
+#### Survey-Weighted Wald F-test
+
+The survey-weighted Wald F-test compares population-oriented
+mean SBP estimates while accounting for the NHANES complex
+sampling design.
+
+The analysis incorporates:
+
+- Examination sampling weights.
+- Survey strata and primary sampling units.
+- Domain-based Taylor linearization.
+- Covariance between weighted group mean estimates.
+
+The full survey design frame contains 11,933 records.
+
+The survey design provides 15 degrees of freedom,
+based on 15 strata and 30 stratum-PSU combinations.
+
+#### Survey-Weighted Group Estimates
+
+| Smoking Status | N | Weighted Mean (mmHg) | Standard Error |
+|---|---:|---:|---:|
+| Never | 3295 | 119.6654 | 0.5104 |
+| Former | 1459 | 123.4889 | 0.4656 |
+| Current | 834 | 122.9013 | 0.6598 |
+
+The reported group counts represent unweighted
+analytical sample sizes.
+
+#### Omnibus Test Results
+
+| Method | F-statistic | DF Numerator | DF Denominator | P-value |
+|---|---:|---:|---:|---:|
+| Classical ANOVA | 20.3864 | 2 | 5585 | 1.5082e-09 |
+| Welch ANOVA | 19.7782 | 2 | 1982.3983 | 3.1263e-09 |
+| Survey-Weighted Wald F-test | 18.5279 | 2 | 15 | 8.8545e-05 |
+
+All three methods reject the null hypothesis of equal
+group means at the 0.05 significance level.
+
+The survey-weighted Wald F-test is the primary
+population-oriented omnibus analysis.
+
+Classical and Welch ANOVA are included as unweighted
+educational and comparative benchmarks.
+
+The survey-weighted analysis uses the ordinary Wald
+F approximation with survey design degrees of freedom,
+rather than an adjusted Wald F-test.
+
+#### Preliminary Numerical Validation
+
+The Taylor covariance matrix was validated through
+comparisons with the existing survey-weighted mean
+difference estimators.
+
+The validation included:
+
+- Preservation of the full survey design frame.
+- Preservation of analytical group counts.
+- Covariance matrix symmetry.
+- Consistency between variances and standard errors.
+- Positive definiteness of the contrast covariance matrix.
+- Consistency of pairwise mean differences and their
+  Taylor standard errors.
+- Preservation of survey design degrees of freedom.
+
+All 77 existing automated tests continue to pass.
+
+Dedicated ANOVA unit and regression tests will be added
+during the subsequent testing stage.
+
+#### Statistical Interpretation and Limitations
+
+The omnibus results provide statistical evidence against
+equality of mean SBP across smoking status groups.
+
+However, the omnibus tests do not identify which
+specific pairs of groups differ significantly.
+
+Post-hoc pairwise comparisons with multiple testing
+correction will be conducted to investigate these
+differences.
+
+The reported comparisons are unadjusted for potential
+confounding variables.
+
+Statistical significance should not be interpreted
+as evidence of causation or practical importance.
+
+The ANOVA module is currently under development and
+has not yet been integrated into the main Phase 3 pipeline.
+
 ### Automated Testing
 
 The project currently includes 77 automated tests implemented
@@ -617,6 +746,17 @@ All 77 automated tests pass, confirming the preservation of
 previously established statistical results and the numerical
 consistency of the bootstrap implementation.
 
+Following the implementation of classical ANOVA, Welch ANOVA,
+and the survey-weighted Wald F-test, all 77 existing automated
+tests continue to pass.
+
+Preliminary numerical validation has confirmed consistency
+between the survey-weighted ANOVA covariance estimates and
+existing pairwise mean difference estimators.
+
+Dedicated ANOVA unit and regression tests are planned for
+a subsequent development stage.
+
 The complete Phase 3 pipeline has also been executed successfully,
 with no unintended changes to previously generated statistical
 outputs and figures.
@@ -693,7 +833,7 @@ Phase 3 is currently under development.
   - [x] Statistical design and hypothesis definition.
   - [x] Group descriptive statistics and assumption assessment.
   - [x] Classical and Welch one-way ANOVA.
-  - [ ] Survey-weighted Wald F-test.
+  - [x] Survey-weighted Wald F-test.
   - [ ] Pairwise comparisons and multiple testing correction.
   - [ ] Result tables and visualization.
   - [ ] Pipeline integration.
