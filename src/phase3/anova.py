@@ -9,7 +9,6 @@ from scipy import stats
 from .config import (
     ALPHA,
     FIGURES_DIR,
-    create_output_directories,
 )
 
 
