@@ -334,6 +334,8 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
 - Numerical result export and visualization of smoking-group
   descriptive statistics, omnibus ANOVA results, and
   post-hoc pairwise comparisons.
+- Integration of ANOVA into the main Phase 3 execution
+  pipeline and successful end-to-end execution.
 
 ### Modular Architecture
 
@@ -401,6 +403,10 @@ The current pipeline automatically performs:
 - Hypothesis testing for age-group and diabetes-status differences in mean systolic blood pressure.
 - Multiple testing correction.
 - Bootstrap confidence interval estimation for mean and median SBP.
+- Classical and Welch one-way ANOVA across smoking status groups.
+- Survey-weighted Wald F-test using Taylor covariance estimation.
+- Post-hoc pairwise comparisons with separate Holm-Bonferroni corrections.
+- ANOVA numerical reporting and statistical visualization.
 
 The associated statistical tables and figures are generated automatically.
 
@@ -728,6 +734,71 @@ All preliminary numerical checks passed.
 
 All 77 existing automated tests continue to pass.
 
+#### ANOVA Outputs
+
+The ANOVA module generates six numerical output files.
+
+| Output | Description |
+|---|---|
+| `outputs/phase3_anova_group_statistics.csv` | Weighted and unweighted smoking-group descriptive statistics |
+| `outputs/phase3_anova_assumptions.csv` | Variance homogeneity assessment |
+| `outputs/phase3_anova_classical_table.csv` | Classical ANOVA decomposition and statistical results |
+| `outputs/phase3_anova_omnibus.csv` | Classical, Welch, and survey-weighted omnibus test results |
+| `outputs/phase3_anova_covariance.csv` | Taylor covariance matrix of survey-weighted group means |
+| `outputs/phase3_anova_pairwise.csv` | Pairwise mean differences, confidence intervals, p-values, and Holm-adjusted decisions |
+
+Numerical results are exported with sufficient precision
+to support statistical verification and reproducibility.
+
+#### ANOVA Visualization
+
+The ANOVA analysis generates four statistical figures.
+
+| Figure | Description |
+|---|---|
+| `figures/phase3_anova_boxplot.png` | SBP distributions across smoking status groups |
+| `figures/phase3_anova_qqplots.png` | Normal Q-Q plots of within-group residuals |
+| `figures/phase3_anova_group_means.png` | Survey-weighted group means and nominal 95% confidence intervals |
+| `figures/phase3_anova_pairwise.png` | Unweighted and survey-weighted pairwise mean differences |
+
+##### Survey-Weighted Group Means
+
+![Survey-Weighted Mean SBP by Smoking Status](figures/phase3_anova_group_means.png)
+
+The points represent survey-weighted mean SBP estimates,
+and the horizontal lines represent nominal 95%
+confidence intervals.
+
+Former and current smokers have higher estimated mean
+SBP than never smokers in the unadjusted survey-weighted
+analysis.
+
+Overlap between individual group confidence intervals
+should not be used as a formal test of pairwise
+statistical significance.
+
+##### Post-hoc Pairwise Comparisons
+
+![Post-hoc Pairwise Comparisons](figures/phase3_anova_pairwise.png)
+
+The figure compares unweighted Welch and survey-weighted
+Wald pairwise mean differences.
+
+The horizontal lines represent nominal 95% confidence
+intervals, while the vertical dashed line represents
+the null difference of zero.
+
+Filled markers indicate statistically significant
+differences after Holm-Bonferroni correction.
+
+Open markers indicate comparisons for which the null
+hypothesis was not rejected after correction.
+
+The confidence intervals are not adjusted for
+simultaneous coverage. Adjusted statistical decisions
+are based on Holm-adjusted p-values within each
+comparison family.
+
 #### Running ANOVA Independently
 
 The ANOVA analysis can be executed independently
@@ -735,6 +806,13 @@ from the repository root:
 
 ```bash
 python -c "from src.phase3.data_preparation import prepare_data; from src.phase3.anova import run_anova; run_anova(prepare_data())"
+```
+
+ANOVA is automatically executed as part of the main
+Phase 3 pipeline.
+
+The independent execution command is provided for
+development, debugging, and numerical validation.
 
 #### Statistical Interpretation and Limitations
 
@@ -778,21 +856,25 @@ as evidence of causation or practical importance.
 Effect size assessment will be conducted in a
 subsequent Phase 3 task.
 
-The ANOVA module has been executed successfully
-as an independent analysis.
+The ANOVA module has been integrated into the main
+Phase 3 execution pipeline.
 
-Numerical result export and statistical visualization
-have been implemented.
+The complete pipeline has been executed successfully,
+including all previously implemented statistical
+analyses and ANOVA.
 
-Integration into the main Phase 3 pipeline and
-dedicated ANOVA unit and regression tests remain
-to be completed.
+All previously tracked statistical outputs and
+figures remain unchanged following execution.
+
+Dedicated ANOVA unit and regression tests remain
+to be implemented.
 
 ### Automated Testing
 
 The project currently includes 77 automated tests implemented
 using Python's built-in `unittest` framework, consisting of
 50 unit tests and 27 regression tests.
+
 | Test module | Unit tests | Regression tests | Total |
 |---|---:|---:|---:|
 | Statistical inference | 7 | 9 | 16 |
@@ -800,7 +882,6 @@ using Python's built-in `unittest` framework, consisting of
 | Hypothesis testing and Holm correction | 17 | 5 | 22 |
 | Bootstrap inference | 19 | 11 | 30 |
 | **Total** | **50** | **27** | **77** |
-
 The tests cover:
 
 - Weighted mean calculations.
@@ -965,7 +1046,7 @@ Phase 3 is currently under development.
   - [x] Survey-weighted Wald F-test.
   - [x] Pairwise comparisons and multiple testing correction.
   - [x] Result tables and visualization.
-  - [ ] Pipeline integration.
+  - [x] Pipeline integration.
   - [ ] Automated testing and numerical validation.
   - [ ] Final documentation and interpretation.
 - [ ] Effect size and practical significance.

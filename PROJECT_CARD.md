@@ -1,7 +1,7 @@
 
 # PROJECT_CARD — Route A: NHANES 2021–2023
 
-**Status:** Phases 1 and 2 analyses completed. Phase 3 statistical inference is in progress, with Tasks 3.1–3.7 implemented and numerically validated. Classical ANOVA, Welch ANOVA, the survey-weighted Wald F-test, post-hoc pairwise comparisons with Holm-Bonferroni correction, numerical result export, and statistical visualization have been implemented as part of Task 3.8. The ANOVA module has been executed successfully as an independent analysis. The project currently has 77 passing automated tests. Topic approval status to be confirmed.
+**Status:** Phases 1 and 2 analyses completed. Phase 3 statistical inference is in progress, with Tasks 3.1–3.7 implemented and numerically validated. Classical ANOVA, Welch ANOVA, the survey-weighted Wald F-test, post-hoc pairwise comparisons with Holm-Bonferroni correction, numerical result export, and statistical visualization have been implemented as part of Task 3.8. The ANOVA module has been integrated into the main Phase 3 pipeline, which has been executed successfully. The project currently has 77 passing automated tests. Topic approval status to be confirmed.
 
 ## 1. Dataset and selected files
 
@@ -734,10 +734,13 @@ Statistical visualizations:
 
 All six numerical output files and four statistical
 figures have been generated successfully through
-independent ANOVA execution.
+independent ANOVA execution and the main Phase 3 pipeline.
 
-Integration into the main Phase 3 pipeline remains
-to be completed.
+The ANOVA module has been integrated into the main
+Phase 3 execution pipeline.
+
+Pipeline execution preserved all previously tracked
+statistical outputs and figures.
 
 #### Implementation Plan
 
@@ -748,7 +751,7 @@ to be completed.
 - [x] Survey-weighted Wald F-test.
 - [x] Pairwise comparisons and Holm correction.
 - [x] Numerical result export and visualization.
-- [ ] Phase 3 pipeline integration.
+- [x] Phase 3 pipeline integration.
 - [ ] Automated testing and numerical validation.
 - [ ] Final statistical interpretation and documentation.
 
@@ -756,13 +759,15 @@ to be completed.
 assumption assessment, classical ANOVA, Welch ANOVA,
 survey-weighted Wald inference, post-hoc pairwise
 comparisons with Holm correction, numerical reporting,
-and visualization have been implemented.
+visualization, and pipeline integration have been
+implemented successfully.
 
-The ANOVA module has been executed successfully
-as an independent analysis.
+The complete Phase 3 pipeline has been executed
+without unintended changes to previously tracked
+statistical outputs and figures.
 
-Pipeline integration, dedicated automated tests,
-and final documentation remain pending.
+Dedicated ANOVA automated tests and final statistical
+documentation remain pending.
 
 ### 12.9. Software Architecture and Validation
 
@@ -825,8 +830,9 @@ when necessary.
 
 #### Automated Testing
 
-The implemented Phase 3 pipeline through the bootstrap
-analysis has been executed successfully.
+The complete implemented Phase 3 pipeline, including
+bootstrap inference and ANOVA, has been executed
+successfully.
 
 The project currently includes 77 automated tests implemented
 using Python's built-in `unittest` framework.
@@ -876,8 +882,15 @@ All 77 existing automated tests continue to pass
 following the implementation of ANOVA reporting
 and visualization.
 
-Dedicated ANOVA unit and regression tests will be added
-following integration into the main Phase 3 pipeline.
+The ANOVA module has been successfully integrated into
+the main Phase 3 pipeline.
+
+All 77 existing automated tests continue to pass,
+and previously tracked statistical results and
+figures remain unchanged following execution.
+
+Dedicated ANOVA unit and regression tests will be
+implemented in the subsequent development stage.
 
 The complete test suite can be executed from the
 repository root:
@@ -904,6 +917,55 @@ It does not independently establish the validity
 of all statistical assumptions or guarantee nominal
 confidence interval coverage.
 
+### 12.10. Phase 3 Progress
+
+- [x] Analytical sample preparation.
+- [x] Parameters and point estimation.
+- [x] Sampling distributions and standard errors.
+- [x] Confidence intervals.
+- [x] Two-group comparisons.
+- [x] Hypothesis testing.
+- [x] P-value interpretation and multiple testing correction.
+- [x] Bootstrap confidence intervals.
+- [ ] Analysis of variance across smoking status groups.
+  - [x] Statistical design and hypothesis definition.
+  - [x] Group descriptive statistics and assumption assessment.
+  - [x] Classical and Welch one-way ANOVA.
+  - [x] Survey-weighted Wald F-test.
+  - [x] Pairwise comparisons and multiple testing correction.
+  - [x] Result tables and visualization.
+  - [x] Pipeline integration.
+  - [ ] Automated testing and numerical validation.
+  - [ ] Final documentation and interpretation.
+- [ ] Effect size and practical significance.
+- [ ] Final Phase 3 report and validation.
+
+**Current status:** Bootstrap confidence interval analysis
+is complete.
+
+Classical ANOVA, Welch ANOVA, the survey-weighted Wald
+F-test, post-hoc pairwise comparisons with Holm-Bonferroni
+correction, numerical reporting, visualization, and
+pipeline integration have been implemented.
+
+The complete Phase 3 pipeline has been executed successfully.
+
+The next development step is the implementation of
+dedicated ANOVA unit and regression tests.
+
+Effect size assessment and final Phase 3 validation
+remain pending.
+
+## 13. Current Project Status
+
+| Phase | Scope | Status |
+|---|---|---|
+| Phase 1 | Data quality audit, descriptive statistics, and visualization | Completed |
+| Phase 2 | Probability and probability distributions | Completed |
+| Phase 3 | Sampling, estimation, and statistical inference | In progress |
+| Phase 4 | Regression, correlation, and adjusted associations | Pending |
+| Phase 5 | Integration, robustness assessment, limitations, and final report | Pending |
+
 ### Current Development Stage
 
 Phase 3 — Task 3.8: Analysis of Variance.
@@ -921,14 +983,18 @@ Holm-Bonferroni correction is applied separately
 to the unweighted and survey-weighted smoking-status
 comparison families.
 
-Numerical result export and statistical visualization
-have been implemented successfully.
+Numerical result export and visualization have been
+implemented successfully.
 
-The independent ANOVA analysis generates six CSV files
-and four statistical figures.
+The ANOVA module has been integrated into the main
+Phase 3 execution pipeline.
 
-The next development step is integration of the
-ANOVA module into the main Phase 3 execution pipeline.
+The complete pipeline has been executed successfully,
+preserving previously tracked statistical outputs
+and figures.
+
+The next development step is the implementation of
+dedicated ANOVA unit and regression tests.
 
 The ongoing Phase 3 analysis is documented in:
 
