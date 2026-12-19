@@ -51,6 +51,7 @@ NHANES-Statistical-Analysis/
 │       ├── group_comparisons.py
 │       ├── hypothesis_testing.py
 │       └── bootstrap.py
+│       └── anova.py
 ├── tests/
 │   ├── test_phase3.py
 │   ├── test_group_comparisons.py
@@ -314,6 +315,8 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
 - Bootstrap confidence interval estimation for mean and median SBP using IID and stratified PSU-level survey bootstrap methods.
 - Comparison of bootstrap confidence intervals with analytical benchmarks.
 - Bootstrap result reporting and visualization of sampling distributions and confidence intervals.
+- Descriptive comparisons across smoking status groups,
+  including variance homogeneity assessment and diagnostic visualization.
 
 ### Modular Architecture
 
@@ -337,6 +340,7 @@ Statistical estimation, input validation, data preparation, reporting, and visua
 | `tests/test_group_comparisons.py` | Unit and regression tests for two-group statistical inference |
 | `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing, Holm correction, and CSV p-value precision |
 | `tests/test_bootstrap.py` | Unit and regression tests for bootstrap estimation, confidence intervals, survey design preservation, reproducibility, input validation, and CSV export precision |
+| `src/phase3/anova.py` | Smoking-group descriptive statistics, ANOVA assumption assessment, and diagnostic visualization |
 
 ### Analytical Sample
 
@@ -683,6 +687,15 @@ Phase 3 is currently under development.
   - [x] Automated testing and numerical validation.
   - [x] Final documentation and interpretation.
 - [ ] Analysis of variance.
+  - [x] Statistical design and hypothesis definition.
+  - [x] Group descriptive statistics and assumption assessment.
+  - [ ] Classical and Welch one-way ANOVA.
+  - [ ] Survey-weighted Wald F-test.
+  - [ ] Pairwise comparisons and multiple testing correction.
+  - [ ] Result tables and visualization.
+  - [ ] Pipeline integration.
+  - [ ] Automated testing and numerical validation.
+  - [ ] Final documentation and interpretation.
 - [ ] Effect size and practical significance.
 - [ ] Final Phase 3 report.
 

@@ -662,7 +662,7 @@ confidence interval coverage.
 - [x] Bootstrap confidence intervals.
 - [ ] Analysis of variance across smoking status groups.
   - [x] Statistical design and hypothesis definition.
-  - [ ] Group descriptive statistics and assumption assessment.
+  - [x] Group descriptive statistics and assumption assessment.
   - [ ] Classical and Welch one-way ANOVA.
   - [ ] Survey-weighted Wald F-test.
   - [ ] Pairwise comparisons and multiple testing correction.
@@ -674,10 +674,11 @@ confidence interval coverage.
 - [ ] Final Phase 3 report and validation.
 
 **Current status:** Bootstrap confidence interval analysis
-is complete. The statistical design for ANOVA has been
-defined. ANOVA implementation and effect size assessment
-remain in progress.
-
+is complete. ANOVA statistical design, group descriptive
+statistics, and assumption assessment have been completed.
+Classical and Welch one-way ANOVA are the next development
+steps. Survey-weighted inference, pairwise comparisons,
+and effect size assessment remain pending.
 ## 13. Current Project Status
 
 | Phase | Scope | Status |
