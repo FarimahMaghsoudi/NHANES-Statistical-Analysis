@@ -88,6 +88,130 @@ def check_anova_assumptions(groups):
         ),
     }])
 
+def make_anova_result(method, statistic, df_numerator, df_denominator):
+    """Construct an ANOVA test result from an F statistic."""
+
+    p_value = stats.f.sf(
+        statistic,
+        df_numerator,
+        df_denominator,
+    )
+
+    reject_h0 = p_value < ALPHA
+
+    return {
+        "Method": method,
+        "F_Statistic": statistic,
+        "DF_Numerator": df_numerator,
+        "DF_Denominator": df_denominator,
+        "P_Value": p_value,
+        "Alpha": ALPHA,
+        "Reject_H0": reject_h0,
+        "Decision": (
+            "Reject H0"
+            if reject_h0
+            else "Fail to reject H0"
+        ),
+    }
+
+def calculate_classical_anova(group_statistics):
+    """Calculate classical one-way ANOVA and its decomposition table."""
+
+    sizes = group_statistics["N"].to_numpy()
+    means = group_statistics["Mean"].to_numpy()
+    variances = group_statistics["Variance"].to_numpy()
+
+    n_groups = len(sizes)
+    total_size = sizes.sum()
+
+    grand_mean = np.average(means, weights=sizes)
+
+    ss_between = np.sum(
+        sizes * (means - grand_mean) ** 2
+    )
+
+    ss_within = np.sum(
+        (sizes - 1) * variances
+    )
+
+    ss_total = ss_between + ss_within
+
+    df_between = n_groups - 1
+    df_within = total_size - n_groups
+    df_total = total_size - 1
+
+    ms_between = ss_between / df_between
+    ms_within = ss_within / df_within
+
+    if ms_within <= 0:
+        raise ValueError("Within-group variance must be positive.")
+
+    f_statistic = ms_between / ms_within
+
+    table = pd.DataFrame({
+        "Source": ["Between Groups", "Within Groups", "Total"],
+        "Sum_of_Squares": [ss_between, ss_within, ss_total],
+        "Degrees_of_Freedom": [df_between, df_within, df_total],
+        "Mean_Square": [ms_between, ms_within, np.nan],
+    })
+
+    result = make_anova_result(
+        "Classical One-Way ANOVA",
+        f_statistic,
+        df_between,
+        df_within,
+    )
+
+    return table, result
+
+def calculate_welch_anova(group_statistics):
+    """Calculate Welch ANOVA for unequal group variances."""
+
+    sizes = group_statistics["N"].to_numpy()
+    means = group_statistics["Mean"].to_numpy()
+    variances = group_statistics["Variance"].to_numpy()
+
+    n_groups = len(sizes)
+
+    if np.any(variances <= 0):
+        raise ValueError("Welch ANOVA requires positive group variances.")
+
+    weights = sizes / variances
+    total_weight = weights.sum()
+
+    weighted_mean = np.average(means, weights=weights)
+
+    numerator = np.sum(
+        weights * (means - weighted_mean) ** 2
+    ) / (n_groups - 1)
+
+    correction = np.sum(
+        (1 - weights / total_weight) ** 2
+        / (sizes - 1)
+    )
+
+    denominator = (
+        1
+        + 2 * (n_groups - 2)
+        * correction
+        / (n_groups ** 2 - 1)
+    )
+
+    f_statistic = numerator / denominator
+
+    df_numerator = n_groups - 1
+
+    df_denominator = (
+        (n_groups ** 2 - 1)
+        / (3 * correction)
+    )
+
+    return make_anova_result(
+        "Welch One-Way ANOVA",
+        f_statistic,
+        df_numerator,
+        df_denominator,
+    )
 
 def plot_anova_boxplot(groups):
     """Visualize SBP distributions across smoking groups."""
