@@ -10,7 +10,10 @@ from .config import (
     ALPHA,
     FIGURES_DIR,
 )
-
+from .survey_utils import (
+    survey_mean_taylor,
+    taylor_variance,
+)
 
 SMOKING_GROUPS = ("Never", "Former", "Current")
 
@@ -212,6 +215,134 @@ def calculate_welch_anova(group_statistics):
         df_numerator,
         df_denominator,
     )
+
+def calculate_survey_group_statistics(design):
+    """Estimate smoking-group means and their Taylor covariance matrix."""
+
+    rows = []
+    contributions = []
+    variances = []
+
+    for group in SMOKING_GROUPS:
+        domain = (
+            design["In_Analysis"]
+            & design["Smoking_Status"].eq(group)
+            & np.isfinite(design["SBP_mean"])
+        )
+
+        n = int(domain.sum())
+
+        if n < 2:
+            raise ValueError(
+                f"Insufficient observations in group: {group}"
+            )
+
+        mean, standard_error, _, linearized = survey_mean_taylor(
+            design,
+            column="SBP_mean",
+            domain=domain,
+        )
+
+        rows.append({
+            "Smoking_Status": group,
+            "N": n,
+            "Weighted_Mean": mean,
+            "Standard_Error": standard_error,
+        })
+
+        contributions.append(linearized)
+        variances.append(standard_error ** 2)
+
+    covariance = np.diag(variances)
+
+    # Estimate covariance using Taylor variances of mean differences.
+    for i in range(len(SMOKING_GROUPS)):
+        for j in range(i + 1, len(SMOKING_GROUPS)):
+
+            difference = contributions[j] - contributions[i]
+
+            difference_variance, _ = taylor_variance(
+                design,
+                difference,
+            )
+
+            value = (
+                variances[i]
+                + variances[j]
+                - difference_variance
+            ) / 2
+
+            covariance[i, j] = value
+            covariance[j, i] = value
+
+    _, design_df = taylor_variance(
+        design,
+        contributions[0],
+    )
+
+    if not np.isfinite(covariance).all():
+        raise ValueError("Invalid Taylor covariance matrix.")
+
+    if design_df <= 0:
+        raise ValueError("Invalid survey design degrees of freedom.")
+
+    group_statistics = pd.DataFrame(rows)
+
+    covariance_matrix = pd.DataFrame(
+        covariance,
+        index=SMOKING_GROUPS,
+        columns=SMOKING_GROUPS,
+    )
+
+    return group_statistics, covariance_matrix, design_df
+
+def calculate_survey_anova(design):
+    """Compare survey-weighted smoking-group means using a Wald F-test."""
+
+    group_statistics, covariance, design_df = (
+        calculate_survey_group_statistics(design)
+    )
+
+    means = group_statistics["Weighted_Mean"].to_numpy()
+
+    contrast = np.array([
+        [-1.0, 1.0, 0.0],
+        [-1.0, 0.0, 1.0],
+    ])
+
+    differences = contrast @ means
+
+    contrast_covariance = (
+        contrast @ covariance.to_numpy() @ contrast.T
+    )
+
+    df_numerator = contrast.shape[0]
+
+    if not np.isfinite(contrast_covariance).all():
+        raise ValueError("Invalid contrast covariance matrix.")
+
+    if np.any(np.linalg.eigvalsh(contrast_covariance) <= 0):
+        raise ValueError(
+            "Contrast covariance matrix must be positive definite."
+        )
+
+    solution = np.linalg.solve(
+        contrast_covariance,
+        differences,
+    )
+
+    statistic = float(
+        differences @ solution / df_numerator
+    )
+
+    result = make_anova_result(
+        method="Survey weighted Wald F-test",
+        statistic=statistic,
+        df_numerator=df_numerator,
+        df_denominator=design_df,
+    )
+
+    return group_statistics, covariance, result
 
 def plot_anova_boxplot(groups):
     """Visualize SBP distributions across smoking groups."""
