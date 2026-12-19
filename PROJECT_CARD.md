@@ -388,17 +388,214 @@ These comparisons are descriptive and demonstrate differences in estimated uncer
 
 **Status:** Completed.
 
-### 12.8. Software Architecture and Validation
 
-Phase 3 follows a modular implementation to improve readability, maintainability, testability, and reproducibility.
+### 12.8. Analysis of Variance (ANOVA)
 
-The statistical computations, data preparation, reporting, visualization, and execution pipeline are separated into reusable modules.
+#### Research Question
 
-Statistical settings, file paths, and simulation parameters are managed through a centralized configuration module.
+Does mean systolic blood pressure differ across never,
+former, and current smokers?
 
-The complete Phase 3 pipeline has been executed successfully.
+#### Variables and Groups
 
-The project includes 77 automated tests implemented using Python's built-in `unittest` framework.
+- Outcome: Mean systolic blood pressure (`SBP_mean`).
+- Grouping variable: `Smoking_Status`.
+- Reference group: Never smokers.
+- Analytical sample size: 5,588 participants.
+
+| Smoking status | Sample size |
+|---|---:|
+| Never | 3295 |
+| Former | 1459 |
+| Current | 834 |
+| **Total** | **5588** |
+
+#### Statistical Hypotheses
+
+- H0: Mean SBP is equal across all three smoking groups.
+- H1: At least one pair of group means differs.
+- Significance level: 0.05.
+- Nominal confidence level: 95%.
+
+#### Statistical Methods
+
+Three complementary statistical methods are considered:
+
+1. **Classical One-Way ANOVA**
+
+   Unweighted IID benchmark assuming equal group variances.
+
+2. **Welch One-Way ANOVA**
+
+   Unweighted sensitivity analysis that does not require
+   equal group variances.
+
+3. **Survey-Weighted Wald F-test**
+
+   Primary population-oriented inference method accounting
+   for the available NHANES complex sampling design.
+
+The survey-weighted analysis accounts for:
+
+- Examination sampling weights (`WTMEC2YR`).
+- Survey strata (`SDMVSTRA`).
+- Primary sampling units (`SDMVPSU`).
+- Covariance between survey-weighted group means.
+- Preservation of the full survey design frame.
+- Application of the established analytical domain.
+
+The survey omnibus test uses two independent contrasts
+and Taylor-linearized covariance estimation.
+
+The selected Wald F approximation uses:
+
+- Numerator degrees of freedom: 2.
+- Survey design denominator degrees of freedom: 15.
+
+The survey-weighted Wald F-test is not equivalent to
+classical ANOVA with sampling weights simply added.
+
+#### Assumption Assessment
+
+The following assumptions and data characteristics
+will be examined:
+
+- Valid quantitative outcome.
+- Mutually exclusive group membership.
+- Analytical sample integrity.
+- Within-group distributions and residual normality.
+- Homogeneity of group variances.
+- Unequal group sizes.
+- Potential outliers.
+- Independence limitations associated with NHANES
+  clustered sampling.
+
+Diagnostic methods include:
+
+- Group descriptive statistics.
+- Boxplots.
+- Q-Q plots.
+- Median-centered Levene test (Brown-Forsythe test).
+
+Potential outliers will not be automatically removed
+from the analytical sample.
+
+Classical and Welch ANOVA are retained as educational
+IID benchmarks rather than primary population inference
+methods.
+
+#### Pairwise Comparisons
+
+The following three pairwise comparisons are considered:
+
+- Former minus Never.
+- Current minus Never.
+- Current minus Former.
+
+Unweighted comparisons use Welch's t-test.
+
+Survey-weighted comparisons use Wald t-tests with
+Taylor-linearized standard errors.
+
+Holm-Bonferroni correction is applied separately within
+each family of three pairwise comparisons.
+
+Survey-weighted results are prioritized for statistical
+interpretation.
+
+The smoking-status hypothesis families are separate
+from the previously defined age and diabetes hypothesis
+family.
+
+Original and adjusted p-values will be reported
+separately.
+
+Individual 95% confidence intervals are nominal and
+are not interpreted as simultaneous confidence
+intervals.
+
+#### Interpretation Scope
+
+The analysis examines crude, unadjusted associations
+between smoking status and mean systolic blood pressure.
+
+An omnibus rejection indicates that at least one group
+mean differs but does not identify which groups differ.
+
+Pairwise comparisons are used to investigate the
+location and magnitude of group differences.
+
+Statistical significance must be distinguished from
+effect size and practical importance.
+
+Potential confounding by age, BMI, diabetes status,
+sex, medication use, and other factors must be
+considered.
+
+Adjusted associations will be examined through
+regression analysis in Phase 4.
+
+The observational nature of the NHANES data prevents
+causal conclusions from these group comparisons alone.
+
+#### Implementation Plan
+
+- [x] Statistical design and hypothesis definition.
+- [ ] Group descriptive statistics and assumption assessment.
+- [ ] Classical one-way ANOVA.
+- [ ] Welch one-way ANOVA.
+- [ ] Survey-weighted Wald F-test.
+- [ ] Pairwise comparisons and Holm correction.
+- [ ] Numerical result export and visualization.
+- [ ] Phase 3 pipeline integration.
+- [ ] Automated testing and numerical validation.
+- [ ] Final statistical interpretation and documentation.
+
+**Status:** Statistical design completed. Implementation pending.
+
+### 12.9. Software Architecture and Validation
+
+Phase 3 follows a modular implementation to improve
+readability, maintainability, testability, and reproducibility.
+
+The statistical computations, data preparation, reporting,
+visualization, and execution pipeline are separated into
+reusable modules.
+
+Statistical settings, file paths, and simulation parameters
+are managed through a centralized configuration module.
+
+#### Software Design Principles
+
+The implementation follows these principles:
+
+- Clear and descriptive function and variable names.
+- Small functions with focused responsibilities.
+- Separation of statistical calculations from reporting
+  and visualization.
+- Reuse of existing statistical utilities.
+- Avoidance of duplicated calculations and unnecessary
+  abstractions.
+- Explicit input validation.
+- Centralized statistical configuration.
+- Reproducible simulations using fixed random seeds.
+- Automated numerical validation.
+
+Existing statistical modules will be reused when
+implementing ANOVA, particularly the survey estimation,
+two-group comparison, hypothesis testing, and multiple
+testing correction utilities.
+
+Additional software dependencies will only be introduced
+when necessary.
+
+#### Automated Testing
+
+The implemented Phase 3 pipeline through the bootstrap
+analysis has been executed successfully.
+
+The project currently includes 77 automated tests implemented
+using Python's built-in `unittest` framework.
 
 | Test module | Unit tests | Regression tests | Total |
 |---|---:|---:|---:|
@@ -424,25 +621,36 @@ The test suite verifies:
 - Preservation of numerical precision during CSV export.
 - Preservation of established NHANES regression results.
 
-The complete test suite can be executed from the repository root:
+Dedicated ANOVA unit and regression tests will be added
+following the implementation of the corresponding
+statistical methods.
+
+The complete test suite can be executed from the
+repository root:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The Phase 3 statistical analysis can be executed using:
+The implemented Phase 3 statistical analysis can be
+executed using:
 
 ```bash
 python src/phase3_inference.py
 ```
 
-The NHANES regression tests require the original source datasets to be available locally.
+The NHANES regression tests require the original
+source datasets to be available locally.
 
-Successful automated testing provides evidence of software correctness and numerical consistency under the tested conditions.
+Successful automated testing provides evidence of
+software correctness and numerical consistency
+under the tested conditions.
 
-It does not independently establish the validity of all statistical assumptions or guarantee nominal confidence interval coverage.
+It does not independently establish the validity
+of all statistical assumptions or guarantee nominal
+confidence interval coverage.
 
-### 12.9. Phase 3 Progress
+### 12.10. Phase 3 Progress
 
 - [x] Analytical sample preparation.
 - [x] Parameters and point estimation.
@@ -453,10 +661,22 @@ It does not independently establish the validity of all statistical assumptions 
 - [x] P-value interpretation and multiple testing correction.
 - [x] Bootstrap confidence intervals.
 - [ ] Analysis of variance across smoking status groups.
+  - [x] Statistical design and hypothesis definition.
+  - [ ] Group descriptive statistics and assumption assessment.
+  - [ ] Classical and Welch one-way ANOVA.
+  - [ ] Survey-weighted Wald F-test.
+  - [ ] Pairwise comparisons and multiple testing correction.
+  - [ ] Result tables and visualization.
+  - [ ] Pipeline integration.
+  - [ ] Automated testing and numerical validation.
+  - [ ] Final documentation and interpretation.
 - [ ] Effect size and practical significance.
 - [ ] Final Phase 3 report and validation.
 
-**Current status:** Bootstrap confidence interval analysis is complete. Analysis of variance and effect size assessment remain to be implemented.
+**Current status:** Bootstrap confidence interval analysis
+is complete. The statistical design for ANOVA has been
+defined. ANOVA implementation and effect size assessment
+remain in progress.
 
 ## 13. Current Project Status
 
@@ -465,12 +685,23 @@ It does not independently establish the validity of all statistical assumptions 
 | Phase 1 | Data quality audit, descriptive statistics, and visualization | Completed |
 | Phase 2 | Probability and probability distributions | Completed |
 | Phase 3 | Sampling, estimation, and statistical inference | In progress |
-| Phase 4 | Regression analysis and adjusted associations | Pending |
-| Phase 5 | Remaining course project requirements | Pending |
+| Phase 4 | Regression, correlation, and adjusted associations | Pending |
+| Phase 5 | Integration, robustness assessment, limitations, and final report | Pending |
 
-The next planned analysis is one-way analysis of variance across the three smoking status groups.
+### Current Development Stage
 
-The statistical design must distinguish classical unweighted ANOVA from survey-weighted population-oriented inference.
+Phase 3 — Task 3.8: Analysis of Variance.
+
+The statistical design for comparing mean systolic
+blood pressure across the three smoking status groups
+has been completed.
+
+The next development step is the implementation of
+group descriptive statistics and ANOVA assumption
+assessment.
+
+The analysis distinguishes classical unweighted ANOVA
+from survey-weighted population-oriented inference.
 
 The ongoing Phase 3 analysis is documented in:
 
