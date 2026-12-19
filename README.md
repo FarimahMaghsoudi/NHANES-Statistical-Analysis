@@ -331,6 +331,9 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
   the unweighted and survey-weighted comparison families.
 - Preliminary numerical validation of pairwise test statistics,
   p-values, survey-weighted estimates, and adjusted decisions.
+- Numerical result export and visualization of smoking-group
+  descriptive statistics, omnibus ANOVA results, and
+  post-hoc pairwise comparisons.
 
 ### Modular Architecture
 
@@ -354,7 +357,7 @@ Statistical estimation, input validation, data preparation, reporting, and visua
 | `tests/test_group_comparisons.py` | Unit and regression tests for two-group statistical inference |
 | `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing, Holm correction, and CSV p-value precision |
 | `tests/test_bootstrap.py` | Unit and regression tests for bootstrap estimation, confidence intervals, survey design preservation, reproducibility, input validation, and CSV export precision |
-| `src/phase3/anova.py` | Smoking-group descriptive statistics, assumption assessment, classical and Welch ANOVA, survey-weighted Wald F-test, Taylor covariance estimation, post-hoc pairwise comparisons, Holm correction, and diagnostic visualization |
+| `src/phase3/anova.py` | Smoking-group descriptive statistics, assumption assessment, classical and Welch ANOVA, survey-weighted Wald F-test, Taylor covariance estimation, post-hoc pairwise comparisons, Holm correction, result reporting, and visualization |
 
 ### Analytical Sample
 
@@ -725,6 +728,14 @@ All preliminary numerical checks passed.
 
 All 77 existing automated tests continue to pass.
 
+#### Running ANOVA Independently
+
+The ANOVA analysis can be executed independently
+from the repository root:
+
+```bash
+python -c "from src.phase3.data_preparation import prepare_data; from src.phase3.anova import run_anova; run_anova(prepare_data())"
+
 #### Statistical Interpretation and Limitations
 
 All three omnibus methods provide statistical
@@ -767,9 +778,14 @@ as evidence of causation or practical importance.
 Effect size assessment will be conducted in a
 subsequent Phase 3 task.
 
-The ANOVA module is currently under development.
-Result export, final visualization, pipeline
-integration, and dedicated automated tests remain
+The ANOVA module has been executed successfully
+as an independent analysis.
+
+Numerical result export and statistical visualization
+have been implemented.
+
+Integration into the main Phase 3 pipeline and
+dedicated ANOVA unit and regression tests remain
 to be completed.
 
 ### Automated Testing
@@ -948,7 +964,7 @@ Phase 3 is currently under development.
   - [x] Classical and Welch one-way ANOVA.
   - [x] Survey-weighted Wald F-test.
   - [x] Pairwise comparisons and multiple testing correction.
-  - [ ] Result tables and visualization.
+  - [x] Result tables and visualization.
   - [ ] Pipeline integration.
   - [ ] Automated testing and numerical validation.
   - [ ] Final documentation and interpretation.

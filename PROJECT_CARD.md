@@ -1,7 +1,7 @@
 
 # PROJECT_CARD — Route A: NHANES 2021–2023
 
-**Status:** Phases 1 and 2 analyses completed. Phase 3 statistical inference is in progress, with Tasks 3.1–3.7 implemented and numerically validated. Classical ANOVA, Welch ANOVA, the survey-weighted Wald F-test, and post-hoc pairwise comparisons with Holm-Bonferroni correction have been implemented and preliminarily validated as part of Task 3.8. The project currently has 77 passing automated tests. Topic approval status to be confirmed.
+**Status:** Phases 1 and 2 analyses completed. Phase 3 statistical inference is in progress, with Tasks 3.1–3.7 implemented and numerically validated. Classical ANOVA, Welch ANOVA, the survey-weighted Wald F-test, post-hoc pairwise comparisons with Holm-Bonferroni correction, numerical result export, and statistical visualization have been implemented as part of Task 3.8. The ANOVA module has been executed successfully as an independent analysis. The project currently has 77 passing automated tests. Topic approval status to be confirmed.
 
 ## 1. Dataset and selected files
 
@@ -684,6 +684,60 @@ was additionally validated through:
 
 All preliminary pairwise comparison checks passed.
 
+#### Numerical Reporting and Visualization
+
+The ANOVA module generates structured numerical
+results and statistical visualizations.
+
+Numerical outputs include descriptive group statistics,
+survey-weighted estimates, confidence intervals,
+assumption assessment, omnibus test results,
+the Taylor covariance matrix, and post-hoc comparisons.
+
+The pairwise comparison results preserve both original
+and Holm-adjusted p-values and statistical decisions.
+
+Numerical results are exported using 15 significant
+digits to preserve statistical precision.
+
+Statistical visualizations distinguish unweighted
+and survey-weighted inference.
+
+The reported confidence intervals are nominal
+individual confidence intervals.
+
+The pairwise comparison figure distinguishes
+statistically significant and non-significant
+comparisons based on Holm-adjusted p-values.
+
+#### Deliverables
+
+Implementation:
+
+- `src/phase3/anova.py`
+
+Numerical results:
+
+- `outputs/phase3_anova_group_statistics.csv`
+- `outputs/phase3_anova_assumptions.csv`
+- `outputs/phase3_anova_classical_table.csv`
+- `outputs/phase3_anova_omnibus.csv`
+- `outputs/phase3_anova_covariance.csv`
+- `outputs/phase3_anova_pairwise.csv`
+
+Statistical visualizations:
+
+- `figures/phase3_anova_boxplot.png`
+- `figures/phase3_anova_qqplots.png`
+- `figures/phase3_anova_group_means.png`
+- `figures/phase3_anova_pairwise.png`
+
+All six numerical output files and four statistical
+figures have been generated successfully through
+independent ANOVA execution.
+
+Integration into the main Phase 3 pipeline remains
+to be completed.
 
 #### Implementation Plan
 
@@ -693,20 +747,22 @@ All preliminary pairwise comparison checks passed.
 - [x] Welch one-way ANOVA.
 - [x] Survey-weighted Wald F-test.
 - [x] Pairwise comparisons and Holm correction.
-- [ ] Numerical result export and visualization.
+- [x] Numerical result export and visualization.
 - [ ] Phase 3 pipeline integration.
 - [ ] Automated testing and numerical validation.
 - [ ] Final statistical interpretation and documentation.
 
 **Status:** Statistical design, descriptive statistics,
 assumption assessment, classical ANOVA, Welch ANOVA,
-survey-weighted Wald inference, and post-hoc pairwise
-comparisons with Holm correction have been implemented
-and preliminarily validated.
+survey-weighted Wald inference, post-hoc pairwise
+comparisons with Holm correction, numerical reporting,
+and visualization have been implemented.
 
-Numerical reporting, visualization, pipeline integration,
-dedicated automated tests, and final documentation
-remain pending.
+The ANOVA module has been executed successfully
+as an independent analysis.
+
+Pipeline integration, dedicated automated tests,
+and final documentation remain pending.
 
 ### 12.9. Software Architecture and Validation
 
@@ -750,6 +806,19 @@ and diabetes multiple testing policy.
 
 This approach avoids duplicated statistical computations
 and unnecessary abstractions.
+
+The ANOVA execution function coordinates the
+statistical calculations, numerical result export,
+and graphical visualization.
+
+Statistical results are calculated before reporting
+and reused during table export and figure generation.
+
+Numerical output paths and figure paths are managed
+through the existing centralized configuration module.
+
+This design maintains a separation between
+statistical computation and result presentation.
 
 Additional software dependencies will only be introduced
 when necessary.
@@ -799,9 +868,16 @@ Welch pairwise test statistics and p-values agree with
 SciPy, and Holm-adjusted p-values were verified using
 manual calculations within each comparison family.
 
+The independent ANOVA analysis has been executed
+successfully, generating six numerical output files
+and four statistical figures.
+
+All 77 existing automated tests continue to pass
+following the implementation of ANOVA reporting
+and visualization.
+
 Dedicated ANOVA unit and regression tests will be added
-following the implementation of the associated reporting
-functions and pipeline integration.
+following integration into the main Phase 3 pipeline.
 
 The complete test suite can be executed from the
 repository root:
@@ -828,54 +904,6 @@ It does not independently establish the validity
 of all statistical assumptions or guarantee nominal
 confidence interval coverage.
 
-### 12.10. Phase 3 Progress
-
-- [x] Analytical sample preparation.
-- [x] Parameters and point estimation.
-- [x] Sampling distributions and standard errors.
-- [x] Confidence intervals.
-- [x] Two-group comparisons.
-- [x] Hypothesis testing.
-- [x] P-value interpretation and multiple testing correction.
-- [x] Bootstrap confidence intervals.
-- [ ] Analysis of variance across smoking status groups.
-  - [x] Statistical design and hypothesis definition.
-  - [x] Group descriptive statistics and assumption assessment.
-  - [x] Classical and Welch one-way ANOVA.
-  - [x] Survey-weighted Wald F-test.
-  - [x] Pairwise comparisons and multiple testing correction.
-  - [ ] Result tables and visualization.
-  - [ ] Pipeline integration.
-  - [ ] Automated testing and numerical validation.
-  - [ ] Final documentation and interpretation.
-- [ ] Effect size and practical significance.
-- [ ] Final Phase 3 report and validation.
-
-**Current status:** Bootstrap confidence interval analysis
-is complete.
-
-Classical ANOVA, Welch ANOVA, the survey-weighted Wald
-F-test, and post-hoc pairwise comparisons with
-Holm-Bonferroni correction have been implemented and
-preliminarily validated.
-
-The next development step is numerical result export
-and visualization of the ANOVA results.
-
-Pipeline integration, dedicated ANOVA automated tests,
-effect size assessment, and final Phase 3 validation
-remain pending.
-
-## 13. Current Project Status
-
-| Phase | Scope | Status |
-|---|---|---|
-| Phase 1 | Data quality audit, descriptive statistics, and visualization | Completed |
-| Phase 2 | Probability and probability distributions | Completed |
-| Phase 3 | Sampling, estimation, and statistical inference | In progress |
-| Phase 4 | Regression, correlation, and adjusted associations | Pending |
-| Phase 5 | Integration, robustness assessment, limitations, and final report | Pending |
-
 ### Current Development Stage
 
 Phase 3 — Task 3.8: Analysis of Variance.
@@ -893,9 +921,14 @@ Holm-Bonferroni correction is applied separately
 to the unweighted and survey-weighted smoking-status
 comparison families.
 
-The next development step is the implementation of
-numerical result export and visualization functions
-for the omnibus and pairwise ANOVA results.
+Numerical result export and statistical visualization
+have been implemented successfully.
+
+The independent ANOVA analysis generates six CSV files
+and four statistical figures.
+
+The next development step is integration of the
+ANOVA module into the main Phase 3 execution pipeline.
 
 The ongoing Phase 3 analysis is documented in:
 
