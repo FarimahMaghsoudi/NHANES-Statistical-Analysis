@@ -1,5 +1,6 @@
 """One-way ANOVA and smoking-group statistical analysis."""
 
+from itertools import combinations
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -13,6 +14,10 @@ from .config import (
 from .survey_utils import (
     survey_mean_taylor,
     taylor_variance,
+)
+from .hypothesis_testing import (
+    test_mean_difference,
+    holm_adjust_pvalues,
 )
 
 SMOKING_GROUPS = ("Never", "Former", "Current")
@@ -343,6 +348,59 @@ def calculate_survey_anova(design):
     )
 
     return group_statistics, covariance, result
+
+def calculate_anova_pairwise_comparisons(sample, design):
+    """Compare smoking-group means with Holm-adjusted p-values."""
+
+    results = []
+
+    for reference, comparison in combinations(SMOKING_GROUPS, 2):
+        pairwise_results = test_mean_difference(
+            sample,
+            design,
+            hypothesis=f"{comparison} minus {reference}",
+            value_column="SBP_mean",
+            group_column="Smoking_Status",
+            reference_group=reference,
+            comparison_group=comparison,
+        )
+
+        results.extend(pairwise_results)
+
+    summary = pd.DataFrame(results)
+
+    summary["CI_Width"] = (
+        summary["CI_Upper"] - summary["CI_Lower"]
+    )
+
+    # Treat each inference method as a separate testing family.
+    summary["Multiple_Testing_Family"] = (
+        "Smoking status - " + summary["Test_Method"]
+    )
+
+    families = summary.groupby(
+        "Multiple_Testing_Family"
+    )["P_Value"]
+
+    summary["Correction_Method"] = "Holm-Bonferroni"
+
+    summary["Family_Size"] = families.transform("size")
+
+    summary["Adjusted_P_Value"] = families.transform(
+        holm_adjust_pvalues
+    )
+
+    summary["Adjusted_Reject_H0"] = (
+        summary["Adjusted_P_Value"] < ALPHA
+    )
+
+    summary["Adjusted_Decision"] = np.where(
+        summary["Adjusted_Reject_H0"],
+        "Reject H0",
+        "Fail to reject H0",
+    )
+
+    return summary
 
 def plot_anova_boxplot(groups):
     """Visualize SBP distributions across smoking groups."""
