@@ -538,12 +538,40 @@ regression analysis in Phase 4.
 The observational nature of the NHANES data prevents
 causal conclusions from these group comparisons alone.
 
+
+#### Preliminary Omnibus Test Results
+
+| Method | F-statistic | Numerator df | Denominator df | P-value |
+|---|---:|---:|---:|---:|
+| Classical One-Way ANOVA | 20.386398 | 2 | 5585 | 1.508208511e-09 |
+| Welch One-Way ANOVA | 19.778168 | 2 | 1982.398313 | 3.126254702e-09 |
+
+Both unweighted methods reject the null hypothesis
+of equal group means at the 0.05 significance level.
+
+The agreement between the two methods indicates that
+the omnibus conclusion is robust to the unequal-variance
+alternative considered by Welch ANOVA.
+
+However, these results do not account for the original
+NHANES complex survey design.
+
+The statistical significance of individual group
+differences has not yet been established.
+
+Survey-weighted omnibus inference and pairwise
+comparisons remain to be implemented.
+
+Both ANOVA calculations have been numerically
+validated against SciPy.
+
+
 #### Implementation Plan
 
 - [x] Statistical design and hypothesis definition.
 - [ ] Group descriptive statistics and assumption assessment.
-- [ ] Classical one-way ANOVA.
-- [ ] Welch one-way ANOVA.
+- [x] Classical one-way ANOVA.
+- [x] Welch one-way ANOVA.
 - [ ] Survey-weighted Wald F-test.
 - [ ] Pairwise comparisons and Holm correction.
 - [ ] Numerical result export and visualization.
@@ -551,7 +579,10 @@ causal conclusions from these group comparisons alone.
 - [ ] Automated testing and numerical validation.
 - [ ] Final statistical interpretation and documentation.
 
-**Status:** Statistical design completed. Implementation pending.
+**Status:** Statistical design, descriptive statistics,
+assumption assessment, classical ANOVA, and Welch ANOVA
+completed. Survey-weighted inference and pairwise
+comparisons remain pending.
 
 ### 12.9. Software Architecture and Validation
 
@@ -663,7 +694,7 @@ confidence interval coverage.
 - [ ] Analysis of variance across smoking status groups.
   - [x] Statistical design and hypothesis definition.
   - [x] Group descriptive statistics and assumption assessment.
-  - [ ] Classical and Welch one-way ANOVA.
+  - [x] Classical and Welch one-way ANOVA.
   - [ ] Survey-weighted Wald F-test.
   - [ ] Pairwise comparisons and multiple testing correction.
   - [ ] Result tables and visualization.
@@ -674,11 +705,11 @@ confidence interval coverage.
 - [ ] Final Phase 3 report and validation.
 
 **Current status:** Bootstrap confidence interval analysis
-is complete. ANOVA statistical design, group descriptive
-statistics, and assumption assessment have been completed.
-Classical and Welch one-way ANOVA are the next development
-steps. Survey-weighted inference, pairwise comparisons,
-and effect size assessment remain pending.
+is complete. Classical and Welch one-way ANOVA have been
+implemented and numerically validated. Survey-weighted
+Wald inference is the next development step. Pairwise
+comparisons and effect size assessment remain pending.
+
 ## 13. Current Project Status
 
 | Phase | Scope | Status |

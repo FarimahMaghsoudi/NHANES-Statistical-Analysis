@@ -317,6 +317,9 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
 - Bootstrap result reporting and visualization of sampling distributions and confidence intervals.
 - Descriptive comparisons across smoking status groups,
   including variance homogeneity assessment and diagnostic visualization.
+- Classical and Welch one-way ANOVA for comparing mean
+  systolic blood pressure across smoking status groups,
+  including numerical validation against SciPy.
 
 ### Modular Architecture
 
@@ -340,7 +343,7 @@ Statistical estimation, input validation, data preparation, reporting, and visua
 | `tests/test_group_comparisons.py` | Unit and regression tests for two-group statistical inference |
 | `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing, Holm correction, and CSV p-value precision |
 | `tests/test_bootstrap.py` | Unit and regression tests for bootstrap estimation, confidence intervals, survey design preservation, reproducibility, input validation, and CSV export precision |
-| `src/phase3/anova.py` | Smoking-group descriptive statistics, ANOVA assumption assessment, and diagnostic visualization |
+| `src/phase3/anova.py` | Smoking-group descriptive statistics, assumption assessment, classical and Welch one-way ANOVA, and diagnostic visualization |
 
 ### Analytical Sample
 
@@ -689,7 +692,7 @@ Phase 3 is currently under development.
 - [ ] Analysis of variance.
   - [x] Statistical design and hypothesis definition.
   - [x] Group descriptive statistics and assumption assessment.
-  - [ ] Classical and Welch one-way ANOVA.
+  - [x] Classical and Welch one-way ANOVA.
   - [ ] Survey-weighted Wald F-test.
   - [ ] Pairwise comparisons and multiple testing correction.
   - [ ] Result tables and visualization.
