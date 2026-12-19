@@ -1,0 +1,2 @@
+Test,Statistic,P_Value,Alpha,Reject_H0,Decision
+Brown-Forsythe,2.86677110278093,0.056966004558838,0.05,False,Fail to reject H0

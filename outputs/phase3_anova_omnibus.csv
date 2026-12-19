@@ -1,0 +1,4 @@
+Method,F_Statistic,DF_Numerator,DF_Denominator,P_Value,Alpha,Reject_H0,Decision
+Classical One-Way ANOVA,20.3863976478611,2,5585,1.50820851109684e-09,0.05,True,Reject H0
+Welch One-Way ANOVA,19.7781684784496,2,1982.39831264077,3.12625470216241e-09,0.05,True,Reject H0
+Survey weighted Wald F-test,18.5279240232776,2,15,8.8544787070985e-05,0.05,True,Reject H0
