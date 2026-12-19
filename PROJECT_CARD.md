@@ -1,7 +1,7 @@
 
 # PROJECT_CARD — Route A: NHANES 2021–2023
 
-**Status:** Phases 1 and 2 analyses completed. Phase 3 statistical inference is in progress, with Tasks 3.1–3.7 implemented and numerically validated. Classical ANOVA, Welch ANOVA, and the survey-weighted Wald F-test have been implemented and preliminarily validated as part of Task 3.8. The project currently has 77 passing automated tests. Topic approval status to be confirmed.
+**Status:** Phases 1 and 2 analyses completed. Phase 3 statistical inference is in progress, with Tasks 3.1–3.7 implemented and numerically validated. Classical ANOVA, Welch ANOVA, the survey-weighted Wald F-test, and post-hoc pairwise comparisons with Holm-Bonferroni correction have been implemented and preliminarily validated as part of Task 3.8. The project currently has 77 passing automated tests. Topic approval status to be confirmed.
 
 ## 1. Dataset and selected files
 
@@ -244,7 +244,7 @@ Both comparisons represent crude, unadjusted associations.
 
 Statistical significance does not establish causality or clinical importance.
 
-Smoking-related differences across three groups will be examined separately through analysis of variance in Phase 3.
+Smoking-related differences across three groups are examined separately through analysis of variance in Phase 3 (Section 12.8).
 
 **Status:** Completed.
 
@@ -273,6 +273,8 @@ The multiple testing policy is defined as follows:
 Multiple testing correction is reported as a supplementary sensitivity analysis introduced after the initial hypothesis testing results were obtained.
 
 The correction applies only to the two specified primary survey hypotheses and does not imply study-wide control of the family-wise error rate.
+
+Separate Holm-Bonferroni correction families are defined for the smoking-status post-hoc comparisons in Section 12.8. The original age and diabetes correction policy remains unchanged.
 
 **Status:** Completed.
 
@@ -444,7 +446,7 @@ The survey-weighted analysis accounts for:
 - Preservation of the full survey design frame.
 - Application of the established analytical domain.
 
-The survey omnibus test uses two independent contrasts
+The survey omnibus test uses two linearly independent contrasts
 and Taylor-linearized covariance estimation.
 
 The selected Wald F approximation uses:
@@ -505,33 +507,62 @@ methods.
 
 #### Pairwise Comparisons
 
-The following three pairwise comparisons are considered:
+Following the rejection of the omnibus null hypothesis,
+three pairwise comparisons were conducted:
 
 - Former minus Never.
 - Current minus Never.
 - Current minus Former.
 
-Unweighted comparisons use Welch's t-test.
+Unweighted comparisons use Welch's t-tests.
 
 Survey-weighted comparisons use Wald t-tests with
 Taylor-linearized standard errors.
 
 Holm-Bonferroni correction is applied separately within
-each family of three pairwise comparisons.
-
-Survey-weighted results are prioritized for statistical
-interpretation.
+each family of three pairwise comparisons at a family-wise
+significance level of 0.05. This does not imply study-wide
+control of the family-wise error rate.
 
 The smoking-status hypothesis families are separate
 from the previously defined age and diabetes hypothesis
 family.
 
-Original and adjusted p-values will be reported
-separately.
+Original and adjusted p-values are reported separately.
 
 Individual 95% confidence intervals are nominal and
 are not interpreted as simultaneous confidence
 intervals.
+
+##### Unweighted Pairwise Results
+
+| Comparison | Mean Difference (mmHg) | P-value | Adjusted P-value | Adjusted Decision |
+|---|---:|---:|---:|---|
+| Former minus Never | 3.013296 | 1.176770e-07 | 3.530311e-07 | Reject H0 |
+| Current minus Never | 3.253052 | 9.361957e-06 | 1.872391e-05 | Reject H0 |
+| Current minus Former | 0.239756 | 0.770392 | 0.770392 | Fail to reject H0 |
+
+##### Survey-Weighted Pairwise Results
+
+| Comparison | Mean Difference (mmHg) | P-value | Adjusted P-value | Adjusted Decision |
+|---|---:|---:|---:|---|
+| Former minus Never | 3.823469 | 0.000115473 | 0.000346418 | Reject H0 |
+| Current minus Never | 3.235837 | 0.000542623 | 0.001085245 | Reject H0 |
+| Current minus Former | -0.587632 | 0.528770 | 0.528770 | Fail to reject H0 |
+
+Both methods identify statistically significant
+differences between former and never smokers and
+between current and never smokers after Holm correction.
+
+Neither method provides sufficient evidence of a
+statistically significant difference between current
+and former smokers.
+
+Failure to reject the null hypothesis does not
+establish equality or equivalence between the groups.
+
+Survey-weighted results are prioritized for
+population-oriented statistical interpretation.
 
 #### Interpretation Scope
 
@@ -602,7 +633,9 @@ The omnibus results do not identify which specific
 pairs of smoking groups differ significantly.
 
 Post-hoc pairwise comparisons with Holm-Bonferroni
-correction remain to be implemented.
+correction have been implemented to identify the
+specific group differences underlying the omnibus
+rejection.
 
 #### Preliminary Numerical Validation
 
@@ -637,6 +670,20 @@ All 77 existing automated tests also continue to pass.
 Dedicated ANOVA unit and regression tests remain
 to be implemented.
 
+The post-hoc pairwise comparison implementation
+was additionally validated through:
+- Verification of all six expected statistical results.
+- Validation of Welch test statistics and p-values
+  against SciPy.
+- Preservation of survey-weighted mean differences
+  and Taylor standard errors.
+- Preservation of survey design degrees of freedom.
+- Verification of separate multiple testing families.
+- Manual verification of Holm-adjusted p-values.
+- Consistency of adjusted statistical decisions.
+
+All preliminary pairwise comparison checks passed.
+
 
 #### Implementation Plan
 
@@ -645,7 +692,7 @@ to be implemented.
 - [x] Classical one-way ANOVA.
 - [x] Welch one-way ANOVA.
 - [x] Survey-weighted Wald F-test.
-- [ ] Pairwise comparisons and Holm correction.
+- [x] Pairwise comparisons and Holm correction.
 - [ ] Numerical result export and visualization.
 - [ ] Phase 3 pipeline integration.
 - [ ] Automated testing and numerical validation.
@@ -653,12 +700,13 @@ to be implemented.
 
 **Status:** Statistical design, descriptive statistics,
 assumption assessment, classical ANOVA, Welch ANOVA,
-and survey-weighted Wald inference have been implemented
+survey-weighted Wald inference, and post-hoc pairwise
+comparisons with Holm correction have been implemented
 and preliminarily validated.
 
-Post-hoc pairwise comparisons, numerical reporting,
-visualization, pipeline integration, dedicated automated
-tests, and final documentation remain pending.
+Numerical reporting, visualization, pipeline integration,
+dedicated automated tests, and final documentation
+remain pending.
 
 ### 12.9. Software Architecture and Validation
 
@@ -693,8 +741,12 @@ and Taylor variance utilities to calculate weighted group
 means and their covariance matrix.
 
 Existing two-group comparison, hypothesis testing, and
-multiple testing correction utilities will also be reused
-when implementing post-hoc pairwise comparisons.
+multiple testing correction utilities are also reused
+for post-hoc pairwise comparisons.
+
+The implementation preserves separate statistical testing
+families without modifying the previously defined age
+and diabetes multiple testing policy.
 
 This approach avoids duplicated statistical computations
 and unnecessary abstractions.
@@ -735,16 +787,21 @@ The test suite verifies:
 - Preservation of established NHANES regression results.
 
 All 77 existing automated tests continue to pass following
-the implementation of classical ANOVA, Welch ANOVA, and
-the survey-weighted Wald F-test.
+the implementation of classical ANOVA, Welch ANOVA,
+the survey-weighted Wald F-test, and post-hoc pairwise
+comparisons.
 
 Preliminary numerical validation has confirmed consistency
 between the survey-weighted ANOVA covariance estimates
 and existing pairwise mean difference estimators.
 
+Welch pairwise test statistics and p-values agree with
+SciPy, and Holm-adjusted p-values were verified using
+manual calculations within each comparison family.
+
 Dedicated ANOVA unit and regression tests will be added
-following the implementation of post-hoc comparisons
-and the associated reporting functions.
+following the implementation of the associated reporting
+functions and pipeline integration.
 
 The complete test suite can be executed from the
 repository root:
@@ -786,7 +843,7 @@ confidence interval coverage.
   - [x] Group descriptive statistics and assumption assessment.
   - [x] Classical and Welch one-way ANOVA.
   - [x] Survey-weighted Wald F-test.
-  - [ ] Pairwise comparisons and multiple testing correction.
+  - [x] Pairwise comparisons and multiple testing correction.
   - [ ] Result tables and visualization.
   - [ ] Pipeline integration.
   - [ ] Automated testing and numerical validation.
@@ -797,15 +854,16 @@ confidence interval coverage.
 **Current status:** Bootstrap confidence interval analysis
 is complete.
 
-Classical ANOVA, Welch ANOVA, and the survey-weighted
-Wald F-test have been implemented and preliminarily
-validated.
+Classical ANOVA, Welch ANOVA, the survey-weighted Wald
+F-test, and post-hoc pairwise comparisons with
+Holm-Bonferroni correction have been implemented and
+preliminarily validated.
 
-The next development step is post-hoc pairwise comparisons
-with Holm-Bonferroni multiple testing correction.
+The next development step is numerical result export
+and visualization of the ANOVA results.
 
-ANOVA reporting, pipeline integration, dedicated automated
-tests, effect size assessment, and final Phase 3 validation
+Pipeline integration, dedicated ANOVA automated tests,
+effect size assessment, and final Phase 3 validation
 remain pending.
 
 ## 13. Current Project Status
@@ -824,36 +882,20 @@ Phase 3 — Task 3.8: Analysis of Variance.
 
 The statistical design, descriptive group comparisons,
 assumption assessment, classical ANOVA, Welch ANOVA,
-and survey-weighted Wald F-test have been completed
-and preliminarily validated.
+survey-weighted Wald F-test, and post-hoc pairwise
+comparisons have been implemented and preliminarily
+validated.
 
-The survey-weighted omnibus analysis is prioritized
-for population-oriented statistical inference.
+Survey-weighted inference is prioritized for
+population-oriented statistical interpretation.
 
-The next development step is the implementation of
-post-hoc pairwise comparisons across the three smoking
-status groups, with Holm-Bonferroni multiple testing
-correction applied separately to the unweighted and
-survey-weighted comparison families.
-
-The ongoing Phase 3 analysis is documented in:
-
-[Phase 3 Draft Report](reports/phase3_draft.md)
-
-### Current Development Stage
-
-Phase 3 — Task 3.8: Analysis of Variance.
-
-The statistical design for comparing mean systolic
-blood pressure across the three smoking status groups
-has been completed.
+Holm-Bonferroni correction is applied separately
+to the unweighted and survey-weighted smoking-status
+comparison families.
 
 The next development step is the implementation of
-group descriptive statistics and ANOVA assumption
-assessment.
-
-The analysis distinguishes classical unweighted ANOVA
-from survey-weighted population-oriented inference.
+numerical result export and visualization functions
+for the omnibus and pairwise ANOVA results.
 
 The ongoing Phase 3 analysis is documented in:
 

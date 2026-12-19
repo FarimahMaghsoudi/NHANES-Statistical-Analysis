@@ -325,6 +325,12 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
   estimation.
 - Preliminary numerical validation of survey-weighted group means,
   covariance estimates, and pairwise mean differences.
+- Post-hoc pairwise comparisons across smoking status groups
+  using Welch t-tests and survey-weighted Wald t-tests.
+- Separate Holm-Bonferroni multiple testing correction for
+  the unweighted and survey-weighted comparison families.
+- Preliminary numerical validation of pairwise test statistics,
+  p-values, survey-weighted estimates, and adjusted decisions.
 
 ### Modular Architecture
 
@@ -348,7 +354,7 @@ Statistical estimation, input validation, data preparation, reporting, and visua
 | `tests/test_group_comparisons.py` | Unit and regression tests for two-group statistical inference |
 | `tests/test_hypothesis_testing.py` | Unit and regression tests for hypothesis testing, Holm correction, and CSV p-value precision |
 | `tests/test_bootstrap.py` | Unit and regression tests for bootstrap estimation, confidence intervals, survey design preservation, reproducibility, input validation, and CSV export precision |
-| `src/phase3/anova.py` | Smoking-group descriptive statistics, assumption assessment, classical and Welch ANOVA, survey-weighted Wald F-test, Taylor covariance estimation, and diagnostic visualization |
+| `src/phase3/anova.py` | Smoking-group descriptive statistics, assumption assessment, classical and Welch ANOVA, survey-weighted Wald F-test, Taylor covariance estimation, post-hoc pairwise comparisons, Holm correction, and diagnostic visualization |
 
 ### Analytical Sample
 
@@ -645,26 +651,126 @@ All 77 existing automated tests continue to pass.
 Dedicated ANOVA unit and regression tests will be added
 during the subsequent testing stage.
 
+#### Post-hoc Pairwise Comparisons
+
+Following the rejection of the omnibus null hypothesis,
+three pairwise comparisons were conducted:
+
+- Former minus Never.
+- Current minus Never.
+- Current minus Former.
+
+Unweighted comparisons use Welch's t-tests.
+
+Survey-weighted comparisons use Wald t-tests with
+Taylor-linearized standard errors.
+
+Holm-Bonferroni correction is applied separately to
+the unweighted and survey-weighted families, each
+containing three comparisons.
+
+These families are separate from the previously
+defined age-group and diabetes-status hypothesis family.
+
+##### Unweighted Pairwise Results
+
+| Comparison | Difference (mmHg) | 95% CI | P-value | Holm-adjusted P-value | Adjusted Decision |
+|---|---:|---|---:|---:|---|
+| Former minus Never | 3.013296 | [1.900899, 4.125693] | 1.176770e-07 | 3.530311e-07 | Reject H0 |
+| Current minus Never | 3.253052 | [1.819014, 4.687090] | 9.361957e-06 | 1.872391e-05 | Reject H0 |
+| Current minus Former | 0.239756 | [-1.371205, 1.850718] | 0.770392 | 0.770392 | Fail to reject H0 |
+
+##### Survey-Weighted Pairwise Results
+
+| Comparison | Difference (mmHg) | 95% CI | P-value | Holm-adjusted P-value | Adjusted Decision |
+|---|---:|---|---:|---:|---|
+| Former minus Never | 3.823469 | [2.245288, 5.401650] | 0.000115473 | 0.000346418 | Reject H0 |
+| Current minus Never | 3.235837 | [1.659652, 4.812022] | 0.000542623 | 0.001085245 | Reject H0 |
+| Current minus Former | -0.587632 | [-2.529984, 1.354721] | 0.528770 | 0.528770 | Fail to reject H0 |
+
+The reported 95% confidence intervals are nominal
+individual confidence intervals and are not adjusted
+for simultaneous coverage.
+
+The adjusted statistical decisions are based on
+Holm-adjusted p-values at the 0.05 significance level.
+
+Both inference methods identify statistically
+significant differences between former and never
+smokers and between current and never smokers.
+
+Neither method provides sufficient evidence of a
+mean SBP difference between current and former smokers.
+
+Survey-weighted results are prioritized for
+population-oriented interpretation.
+
+##### Numerical Validation
+
+The pairwise comparison implementation was validated
+through the following checks:
+
+- Verification of all six expected statistical results.
+- Preservation of the two separate testing families.
+- Validation of Welch test statistics and p-values
+  against SciPy.
+- Preservation of established survey-weighted estimates
+  and Taylor standard errors.
+- Preservation of survey design degrees of freedom.
+- Verification of Holm-adjusted p-values using
+  manual calculations.
+- Consistency of adjusted statistical decisions.
+
+All preliminary numerical checks passed.
+
+All 77 existing automated tests continue to pass.
+
 #### Statistical Interpretation and Limitations
 
-The omnibus results provide statistical evidence against
-equality of mean SBP across smoking status groups.
+All three omnibus methods provide statistical
+evidence against equality of mean SBP across
+smoking status groups.
 
-However, the omnibus tests do not identify which
-specific pairs of groups differ significantly.
+Following Holm-Bonferroni correction, both
+unweighted and survey-weighted pairwise analyses
+identify statistically significant differences
+for:
 
-Post-hoc pairwise comparisons with multiple testing
-correction will be conducted to investigate these
-differences.
+- Former smokers compared with never smokers.
+- Current smokers compared with never smokers.
 
-The reported comparisons are unadjusted for potential
-confounding variables.
+Neither method provides sufficient evidence of
+a statistically significant mean SBP difference
+between current and former smokers.
+
+Failure to reject the null hypothesis does not
+establish equality or equivalence between groups.
+
+The survey-weighted analysis is prioritized for
+population-oriented statistical interpretation.
+
+The estimated difference between current and former
+smokers changes direction after survey weighting,
+although neither estimate is statistically significant.
+
+Differences between weighted and unweighted estimates
+are descriptive and should not be interpreted as
+formal tests between the estimators.
+
+The reported comparisons are unadjusted for
+potential confounding variables, including age,
+BMI, diabetes status, and sex.
 
 Statistical significance should not be interpreted
 as evidence of causation or practical importance.
 
-The ANOVA module is currently under development and
-has not yet been integrated into the main Phase 3 pipeline.
+Effect size assessment will be conducted in a
+subsequent Phase 3 task.
+
+The ANOVA module is currently under development.
+Result export, final visualization, pipeline
+integration, and dedicated automated tests remain
+to be completed.
 
 ### Automated Testing
 
@@ -747,12 +853,19 @@ previously established statistical results and the numerical
 consistency of the bootstrap implementation.
 
 Following the implementation of classical ANOVA, Welch ANOVA,
-and the survey-weighted Wald F-test, all 77 existing automated
-tests continue to pass.
+the survey-weighted Wald F-test, and post-hoc pairwise
+comparisons, all 77 existing automated tests continue to pass.
 
 Preliminary numerical validation has confirmed consistency
-between the survey-weighted ANOVA covariance estimates and
+between survey-weighted ANOVA covariance estimates and
 existing pairwise mean difference estimators.
+
+Welch pairwise test statistics and p-values were validated
+against SciPy.
+
+Holm-adjusted p-values were also validated independently
+within each smoking-status comparison family using
+manual calculations.
 
 Dedicated ANOVA unit and regression tests are planned for
 a subsequent development stage.
@@ -834,7 +947,7 @@ Phase 3 is currently under development.
   - [x] Group descriptive statistics and assumption assessment.
   - [x] Classical and Welch one-way ANOVA.
   - [x] Survey-weighted Wald F-test.
-  - [ ] Pairwise comparisons and multiple testing correction.
+  - [x] Pairwise comparisons and multiple testing correction.
   - [ ] Result tables and visualization.
   - [ ] Pipeline integration.
   - [ ] Automated testing and numerical validation.
