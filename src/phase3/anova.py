@@ -1,6 +1,7 @@
 """One-way ANOVA and smoking-group statistical analysis."""
 
 from itertools import combinations
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -9,9 +10,14 @@ from scipy import stats
 
 from .config import (
     ALPHA,
+    CONFIDENCE_LEVEL,
+    OUTPUT_DIR,
     FIGURES_DIR,
+    create_output_directories,
 )
+
 from .survey_utils import (
+    build_survey_frame,
     survey_mean_taylor,
     taylor_variance,
 )
@@ -402,6 +408,55 @@ def calculate_anova_pairwise_comparisons(sample, design):
 
     return summary
 
+def combine_group_statistics(
+    group_statistics,
+    survey_statistics,
+    design_df,
+):
+    """Combine descriptive and survey-weighted group statistics."""
+
+    survey_summary = survey_statistics.rename(
+        columns={
+            "Standard_Error": "Survey_Standard_Error",
+        }
+    ).copy()
+
+    critical_value = stats.t.ppf(
+        1 - ALPHA / 2,
+        df=design_df,
+    )
+
+    margin_of_error = (
+        critical_value
+        * survey_summary["Survey_Standard_Error"]
+    )
+
+    survey_summary["Survey_CI_Lower"] = (
+        survey_summary["Weighted_Mean"]
+        - margin_of_error
+    )
+
+    survey_summary["Survey_CI_Upper"] = (
+        survey_summary["Weighted_Mean"]
+        + margin_of_error
+    )
+
+    survey_summary["Survey_Degrees_of_Freedom"] = design_df
+    survey_summary["Confidence_Level"] = CONFIDENCE_LEVEL
+
+    summary = group_statistics.merge(
+        survey_summary,
+        on=["Smoking_Status", "N"],
+        validate="one_to_one",
+    )
+
+    if len(summary) != len(group_statistics):
+        raise ValueError(
+            "Unweighted and survey group counts do not match."
+        )
+
+    return summary
+
 def plot_anova_boxplot(groups):
     """Visualize SBP distributions across smoking groups."""
 
@@ -482,3 +537,286 @@ def plot_anova_qqplots(groups):
     plt.close(fig)
 
     return figure_path
+
+def plot_anova_group_means(summary):
+    """Plot survey-weighted group means and nominal confidence intervals."""
+
+    means = summary["Weighted_Mean"].to_numpy()
+
+    lower_errors = (
+        means - summary["Survey_CI_Lower"].to_numpy()
+    )
+
+    upper_errors = (
+        summary["Survey_CI_Upper"].to_numpy() - means
+    )
+
+    positions = np.arange(len(summary))
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+
+    ax.errorbar(
+        means,
+        positions,
+        xerr=np.vstack([lower_errors, upper_errors]),
+        fmt="o",
+        color="steelblue",
+        markersize=7,
+        capsize=5,
+        linewidth=2,
+    )
+
+    ax.set_yticks(
+        positions,
+        labels=summary["Smoking_Status"],
+    )
+
+    ax.invert_yaxis()
+
+    ax.set_title(
+        "Survey-Weighted Mean SBP by Smoking Status"
+    )
+
+    ax.set_xlabel("Mean SBP (mmHg)")
+    ax.set_ylabel("Smoking Status")
+
+    ax.grid(axis="x", alpha=0.25)
+
+    fig.text(
+        0.5,
+        0.02,
+        "Points: weighted means | Lines: nominal 95% confidence intervals",
+        ha="center",
+        fontsize=9,
+    )
+
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+
+    figure_path = FIGURES_DIR / "phase3_anova_group_means.png"
+
+    fig.savefig(
+        figure_path,
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+
+    return figure_path
+
+def plot_anova_pairwise(summary):
+    """Compare IID and survey-weighted pairwise confidence intervals."""
+
+    methods = (
+        ("Welch t-test", "Unweighted Welch", "slategray"),
+        (
+            "Survey weighted Wald t-test",
+            "Survey-weighted Wald",
+            "steelblue",
+        ),
+    )
+
+    fig, axes = plt.subplots(
+        1,
+        2,
+        figsize=(13, 5),
+        sharex=True,
+        sharey=True,
+    )
+
+    for ax, (method, title, color) in zip(axes, methods):
+        results = summary.loc[
+            summary["Test_Method"] == method
+        ].reset_index(drop=True)
+
+        positions = np.arange(len(results))
+
+        ax.hlines(
+            positions,
+            results["CI_Lower"],
+            results["CI_Upper"],
+            color=color,
+            linewidth=2,
+        )
+
+        significant = results["Adjusted_Reject_H0"].to_numpy(
+            dtype=bool
+        )
+
+        ax.scatter(
+            results.loc[significant, "Estimate"],
+            positions[significant],
+            color=color,
+            s=55,
+            zorder=3,
+        )
+
+        ax.scatter(
+            results.loc[~significant, "Estimate"],
+            positions[~significant],
+            facecolors="white",
+            edgecolors=color,
+            s=55,
+            linewidths=1.5,
+            zorder=3,
+        )
+
+        ax.axvline(
+            0,
+            color="black",
+            linestyle="--",
+            linewidth=1,
+        )
+
+        ax.set_yticks(
+            positions,
+            labels=results["Hypothesis"],
+        )
+
+        ax.set_title(title)
+        ax.set_xlabel("Mean SBP Difference (mmHg)")
+        ax.grid(axis="x", alpha=0.25)
+
+    axes[0].invert_yaxis()
+
+    fig.suptitle(
+        "Post-hoc Pairwise Comparisons of Mean SBP",
+        fontsize=15,
+        fontweight="bold",
+    )
+
+    fig.text(
+        0.5,
+        0.02,
+        "Lines: nominal 95% CIs | Filled markers: significant after Holm correction",
+        ha="center",
+        fontsize=9,
+    )
+
+    fig.tight_layout(rect=(0, 0.06, 1, 0.93))
+
+    figure_path = FIGURES_DIR / "phase3_anova_pairwise.png"
+
+    fig.savefig(
+        figure_path,
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+
+    return figure_path
+
+def run_anova(sample):
+    """Run smoking-group ANOVA and generate statistical outputs."""
+
+    create_output_directories()
+
+    print("\n" + "=" * 50)
+    print("PHASE 3.8 - ANALYSIS OF VARIANCE")
+    print("=" * 50)
+
+    groups = get_smoking_groups(sample)
+    design = build_survey_frame(sample)
+
+    group_statistics = calculate_group_statistics(groups)
+
+    assumptions = check_anova_assumptions(groups)
+
+    classical_table, classical_result = (
+        calculate_classical_anova(group_statistics)
+    )
+
+    welch_result = calculate_welch_anova(
+        group_statistics
+    )
+
+    survey_statistics, covariance, survey_result = (
+        calculate_survey_anova(design)
+    )
+
+    pairwise = calculate_anova_pairwise_comparisons(
+        sample,
+        design,
+    )
+
+    group_summary = combine_group_statistics(
+        group_statistics,
+        survey_statistics,
+        design_df=survey_result["DF_Denominator"],
+    )
+
+    omnibus = pd.DataFrame([
+        classical_result,
+        welch_result,
+        survey_result,
+    ])
+
+    covariance_table = (
+        covariance
+        .rename_axis("Smoking_Status")
+        .reset_index()
+    )
+
+    tables = {
+        "group_statistics": group_summary,
+        "assumptions": assumptions,
+        "classical_table": classical_table,
+        "omnibus": omnibus,
+        "covariance": covariance_table,
+        "pairwise": pairwise,
+    }
+
+    for name, table in tables.items():
+        output_path = OUTPUT_DIR / f"phase3_anova_{name}.csv"
+
+        table.to_csv(
+            output_path,
+            index=False,
+            float_format="%.15g",
+        )
+
+        print(f"Results saved to: {output_path}")
+
+    figures = [
+        plot_anova_boxplot(groups),
+        plot_anova_qqplots(groups),
+        plot_anova_group_means(group_summary),
+        plot_anova_pairwise(pairwise),
+    ]
+
+    for figure_path in figures:
+        print(f"Figure saved to: {figure_path}")
+
+    print("\nOMNIBUS TEST SUMMARY\n")
+
+    print(
+        omnibus.to_string(
+            index=False,
+            float_format=lambda x: f"{x:.8g}",
+        )
+    )
+
+    print("\nPOST-HOC PAIRWISE COMPARISONS\n")
+
+    columns = [
+        "Hypothesis",
+        "Test_Method",
+        "Estimate",
+        "CI_Lower",
+        "CI_Upper",
+        "P_Value",
+        "Adjusted_P_Value",
+        "Adjusted_Decision",
+    ]
+
+    print(
+        pairwise[columns].to_string(
+            index=False,
+            float_format=lambda x: f"{x:.8g}",
+        )
+    )
+
+    print("\nPhase 3.8 analysis completed successfully.")
+
+    return tables
