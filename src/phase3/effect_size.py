@@ -111,3 +111,80 @@ def calculate_pairwise_effect_sizes(sample, comparison_results):
         )
 
     return summary
+
+def calculate_anova_effect_sizes(classical_table):
+    """Calculate eta squared and omega squared from classical ANOVA."""
+
+    table = classical_table.set_index("Source")
+
+    ss_between = float(
+        table.loc["Between Groups", "Sum_of_Squares"]
+    )
+
+    ss_within = float(
+        table.loc["Within Groups", "Sum_of_Squares"]
+    )
+
+    ss_total = float(
+        table.loc["Total", "Sum_of_Squares"]
+    )
+
+    df_between = float(
+        table.loc["Between Groups", "Degrees_of_Freedom"]
+    )
+
+    df_within = float(
+        table.loc["Within Groups", "Degrees_of_Freedom"]
+    )
+
+    ms_within = float(
+        table.loc["Within Groups", "Mean_Square"]
+    )
+
+    values = [
+        ss_between,
+        ss_within,
+        ss_total,
+        df_between,
+        df_within,
+        ms_within,
+    ]
+
+    if not np.isfinite(values).all():
+        raise ValueError("ANOVA statistics must be finite.")
+
+    if ss_between < 0 or ss_within < 0 or ss_total <= 0:
+        raise ValueError("Invalid ANOVA sums of squares.")
+
+    if df_between <= 0 or df_within <= 0:
+        raise ValueError("ANOVA degrees of freedom must be positive.")
+
+    if ms_within <= 0:
+        raise ValueError("Within-group mean square must be positive.")
+
+    if not np.isclose(
+        ss_total,
+        ss_between + ss_within,
+        rtol=1e-9,
+        atol=1e-12,
+    ):
+        raise ValueError("Inconsistent ANOVA sums of squares.")
+
+    if not np.isclose(
+        ms_within,
+        ss_within / df_within,
+        rtol=1e-9,
+        atol=1e-12,
+    ):
+        raise ValueError("Inconsistent within-group mean square.")
+
+    eta_squared = ss_between / ss_total
+
+    omega_squared = (
+        ss_between - df_between * ms_within
+    ) / (ss_total + ms_within)
+
+    return {
+        "Eta_Squared": float(eta_squared),
+        "Omega_Squared": float(omega_squared),
+    }
