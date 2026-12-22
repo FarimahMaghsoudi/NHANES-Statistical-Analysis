@@ -904,24 +904,53 @@ all previously calculated pairwise statistical results.
 
 All 97 existing automated tests continue to pass.
 
+#### Classical ANOVA Effect Size Results
+
+| Measure | Estimate | Percentage |
+|---|---:|---:|
+| Eta squared | 0.00724750123749 | 0.724750% |
+| Omega squared | 0.00689076966608 | 0.689077% |
+
+Both measures are calculated using the existing
+classical ANOVA sums-of-squares decomposition.
+
+The calculation reuses previously generated
+statistical results and avoids duplicated ANOVA
+computations.
+
+The classical omnibus test is statistically significant,
+although the classical effect size estimates indicate
+limited overall effect magnitude.
+
+Both measures are included as unweighted descriptive
+and educational benchmarks.
+
+Numerical validation using synthetic data, equal-mean
+groups, and the NHANES analytical sample passed.
+
+All 97 existing automated tests remain successful.
+
 #### Implementation Plan
 
 - [x] Statistical design and effect size measure selection.
 - [x] Pairwise effect size implementation.
-- [ ] Classical ANOVA effect size implementation.
+- [x] Classical ANOVA effect size implementation.
 - [ ] Numerical result export and visualization.
 - [ ] Phase 3 pipeline integration.
 - [ ] Automated testing and numerical validation.
 - [ ] Final statistical interpretation and documentation.
 
-**Status:** Statistical design and pairwise effect size
+**Status:** Statistical design, pairwise effect size
+implementation, and classical ANOVA effect size
 implementation are complete.
 
 Preliminary numerical validation passed successfully.
 
-Classical ANOVA effect sizes, result reporting,
-visualization, pipeline integration, dedicated
-automated testing, and final interpretation remain pending.
+All 97 existing automated tests continue to pass.
+
+Numerical reporting, visualization, pipeline integration,
+dedicated automated testing, and final interpretation
+remain pending.
 
 ### 12.10. Software Architecture and Validation
 
@@ -1188,7 +1217,7 @@ confidence interval coverage.
 - [ ] Effect size and practical significance.
   - [x] Statistical design and effect size measure selection.
   - [x] Pairwise effect size implementation.
-  - [ ] Classical ANOVA effect size implementation.
+  - [x] Classical ANOVA effect size implementation.
   - [ ] Result tables and visualization.
   - [ ] Pipeline integration.
   - [ ] Automated testing and numerical validation.
@@ -1255,11 +1284,12 @@ observed statistical differences.
 The analysis will distinguish statistical significance
 from effect magnitude and practical importance.
 
-Pairwise effect size estimation has been implemented
-and preliminarily validated.
+Pairwise effect size estimation and classical ANOVA
+effect size calculations have been implemented and
+preliminarily validated.
 
-The next development step is classical ANOVA effect
-size estimation using eta squared and omega squared.
+The next development step is numerical result export
+and visualization of effect size estimates.
 
 The ongoing Phase 3 analysis is documented in:
 

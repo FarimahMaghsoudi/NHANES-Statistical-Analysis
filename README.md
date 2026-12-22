@@ -365,7 +365,7 @@ Statistical estimation, input validation, data preparation, reporting, and visua
 | `tests/test_bootstrap.py` | Unit and regression tests for bootstrap estimation, confidence intervals, survey design preservation, reproducibility, input validation, and CSV export precision |
 | `src/phase3/anova.py` | Smoking-group descriptive statistics, assumption assessment, classical and Welch ANOVA, survey-weighted Wald F-test, Taylor covariance estimation, post-hoc pairwise comparisons, Holm correction, result reporting, and visualization |
 | `tests/test_anova.py` | Unit and regression tests for classical and Welch ANOVA, survey-weighted Wald inference, Taylor covariance estimation, post-hoc comparisons, Holm correction, and CSV export |
-| `src/phase3/effect_size.py` | Pairwise effect size estimation and descriptive Cohen's d classification |
+| `src/phase3/effect_size.py` | Pairwise Cohen's d estimation, effect magnitude classification, and classical ANOVA effect sizes |
 
 ### Analytical Sample
 
@@ -991,6 +991,35 @@ Conventional Cohen's d categories are used as
 descriptive reference points and are not treated
 as definitive thresholds of clinical importance.
 
+#### Classical ANOVA Effect Size Results
+
+| Measure | Estimate | Percentage |
+|---|---:|---:|
+| Eta squared | 0.00724750123749 | 0.724750% |
+| Omega squared | 0.00689076966608 | 0.689077% |
+
+The effect sizes are calculated directly from the
+previously established classical ANOVA decomposition.
+
+The classical omnibus test remains statistically
+significant, with F = 20.386398 and
+p = 1.508209e-09.
+
+However, between-group variation accounts for less
+than one percent of the total observed SBP variation
+in the unweighted analytical sample.
+
+The results demonstrate the distinction between
+statistical significance and overall effect magnitude.
+
+These measures are classical unweighted benchmarks
+and should not be interpreted as survey-weighted
+or causal effect estimates.
+
+Negative omega squared estimates are retained when
+they arise from the bias correction rather than
+being automatically truncated to zero.
+
 #### Implementation and Preliminary Validation
 
 Pairwise effect size calculations have been implemented
@@ -1026,13 +1055,22 @@ All 97 existing automated tests continue to pass.
 
 #### Implementation Status
 
-The statistical design and pairwise effect size
-implementation are complete.
+The statistical design, pairwise effect size estimation,
+and classical ANOVA effect size calculations are complete.
 
-Classical ANOVA effect size estimation, numerical
-reporting, visualization, pipeline integration,
-dedicated automated testing, and final statistical
-interpretation remain pending.
+Cohen's d is calculated for unweighted pairwise comparisons.
+
+Eta squared and omega squared are calculated using
+the existing classical ANOVA decomposition.
+
+Preliminary numerical validation using synthetic data
+and the NHANES analytical sample passed successfully.
+
+All 97 existing automated tests continue to pass.
+
+Numerical result export, visualization, pipeline
+integration, dedicated effect size testing, and final
+statistical interpretation remain pending.
 
 ### Automated Testing
 
