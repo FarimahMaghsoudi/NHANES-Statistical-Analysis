@@ -1,7 +1,12 @@
 
 # PROJECT_CARD — Route A: NHANES 2021–2023
 
-**Status:** Phases 1 and 2 analyses completed. All Phase 3 statistical inference tasks (3.1–3.9), including bootstrap inference, ANOVA, and effect size assessment, have been implemented, integrated, and numerically validated. The project includes 105 automated tests (68 unit and 37 regression tests). Final Phase 3 PDF report preparation and submission packaging remain pending. Topic approval status to be confirmed.
+**Status:** Phases 1 and 2 completed. All Phase 3 statistical
+inference tasks (3.1–3.9), numerical validation, documentation,
+and final PDF reporting are complete. The project includes
+105 automated tests (68 unit and 37 regression tests).
+Final submission packaging and release tagging remain pending.
+Topic approval status to be confirmed.
 
 ## 1. Dataset and selected files
 
@@ -1287,7 +1292,8 @@ confidence interval coverage.
   - [x] Pipeline integration.
   - [x] Automated testing and numerical validation.
   - [x] Final documentation and interpretation.
-- [ ] Final Phase 3 report preparation and submission packaging.
+- [x] Final Phase 3 PDF report preparation.
+- [ ] Final submission packaging and release tagging.
 
 **Current status:** All Phase 3 statistical inference
 tasks through effect size and practical significance have been completed.
@@ -1308,7 +1314,8 @@ of ANOVA have been finalized.
 
 Effect size and practical significance assessment is complete.
 
-Final Phase 3 PDF reporting and submission packaging remain pending.
+Final Phase 3 PDF reporting is complete.
+Final submission packaging and release tagging remain pending.
 
 ## 13. Current Project Status
 
@@ -1316,13 +1323,13 @@ Final Phase 3 PDF reporting and submission packaging remain pending.
 |---|---|---|
 | Phase 1 | Data quality audit, descriptive statistics, and visualization | Completed |
 | Phase 2 | Probability and probability distributions | Completed |
-| Phase 3 | Sampling, estimation, and statistical inference | In progress |
+| Phase 3 | Sampling, estimation, and statistical inference | Completed |
 | Phase 4 | Regression, correlation, and adjusted associations | Pending |
 | Phase 5 | Integration, robustness assessment, limitations, and final report | Pending |
 
 ### Current Development Stage
 
-Phase 3 — Final Report and Submission Preparation.
+Phase 3 — Completed; Final Submission Preparation.
 
 All preceding Phase 3 statistical inference tasks,
 including bootstrap confidence intervals and one-way
@@ -1353,9 +1360,13 @@ preliminarily validated.
 Numerical result export, visualization, pipeline integration,
 automated testing, and statistical interpretation are complete.
 
-The remaining development step is preparation of the final
-Phase 3 PDF report and submission package.
+All Phase 3 statistical analyses, automated validation,
+documentation, and final PDF reporting are complete.
+
+The remaining step is final submission packaging
+and release tagging.
 
 The completed Phase 3 statistical analysis is documented in:
 
-[Phase 3 Draft Report](reports/phase3_draft.md)
+- [Phase 3 Final Report (PDF)](reports/phase3.pdf)
+- [Phase 3 Detailed Report (Markdown)](reports/phase3_draft.md)
