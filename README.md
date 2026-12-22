@@ -51,12 +51,15 @@ NHANES-Statistical-Analysis/
 │       ├── group_comparisons.py
 │       ├── hypothesis_testing.py
 │       ├── bootstrap.py
-│       └── anova.py
+│       ├── anova.py
+│       └── effect_size.py
 ├── tests/
 │   ├── test_phase3.py
 │   ├── test_group_comparisons.py
 │   ├── test_hypothesis_testing.py
-│   └── test_bootstrap.py
+│   ├── test_bootstrap.py
+│   ├── test_anova.py
+│   └── test_effect_size.py
 ├── outputs/
 ├── figures/
 ├── reports/
@@ -340,6 +343,11 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
   of ANOVA statistical inference.
 - Final statistical interpretation of omnibus and
   post-hoc pairwise ANOVA results.
+- Pairwise effect size estimation using Cohen's d.
+- Classical ANOVA effect size estimation using eta squared and omega squared.
+- Statistical interpretation of effect sizes and practical significance.
+- Effect size result export, visualization, and pipeline integration.
+- Automated validation of Phase 3 statistical inference.
 
 ### Modular Architecture
 
@@ -365,7 +373,8 @@ Statistical estimation, input validation, data preparation, reporting, and visua
 | `tests/test_bootstrap.py` | Unit and regression tests for bootstrap estimation, confidence intervals, survey design preservation, reproducibility, input validation, and CSV export precision |
 | `src/phase3/anova.py` | Smoking-group descriptive statistics, assumption assessment, classical and Welch ANOVA, survey-weighted Wald F-test, Taylor covariance estimation, post-hoc pairwise comparisons, Holm correction, result reporting, and visualization |
 | `tests/test_anova.py` | Unit and regression tests for classical and Welch ANOVA, survey-weighted Wald inference, Taylor covariance estimation, post-hoc comparisons, Holm correction, and CSV export |
-| `src/phase3/effect_size.py` | Pairwise Cohen's d estimation, effect magnitude classification, and classical ANOVA effect sizes |
+| `src/phase3/effect_size.py` | Pairwise and classical ANOVA effect sizes, numerical reporting, and visualization |
+| `tests/test_effect_size.py` | Unit and NHANES regression tests for effect size analysis |
 
 ### Analytical Sample
 
@@ -413,6 +422,8 @@ The current pipeline automatically performs:
 - Survey-weighted Wald F-test using Taylor covariance estimation.
 - Post-hoc pairwise comparisons with separate Holm-Bonferroni corrections.
 - ANOVA numerical reporting and statistical visualization.
+- Pairwise effect sizes and classical ANOVA effect sizes.
+- Effect size numerical reporting and visualization.
 
 The associated statistical tables and figures are generated automatically.
 
@@ -859,8 +870,8 @@ BMI, diabetes status, and sex.
 Statistical significance should not be interpreted
 as evidence of causation or practical importance.
 
-Effect size assessment will be conducted in a
-subsequent Phase 3 task.
+Effect size assessment is reported in the subsequent
+Phase 3 effect size section.
 
 The ANOVA module has been integrated into the main
 Phase 3 execution pipeline.
@@ -905,7 +916,7 @@ Statistical significance does not independently
 establish practical or clinical importance.
 
 Effect size and practical significance assessment
-will be conducted in the subsequent Phase 3 task.
+has been completed and is reported below.
 
 The ANOVA implementation, statistical reporting,
 visualization, pipeline integration, automated testing,
@@ -916,44 +927,59 @@ passed successfully.
 
 ### Effect Size and Practical Significance
 
-The effect size analysis aims to quantify the magnitude
-of observed differences in mean systolic blood pressure
-and distinguish statistical significance from practical
-importance.
+Effect size analysis complements hypothesis testing by quantifying
+the magnitude of observed differences in systolic blood pressure.
 
-The analysis complements previously implemented
-two-group comparisons, hypothesis tests, and ANOVA.
+Survey-weighted mean differences are prioritized for population-oriented
+interpretation. Unweighted Cohen's d and classical ANOVA effect sizes
+are reported as descriptive benchmarks.
 
-#### Selected Effect Size Measures
+| Comparison | Survey-weighted difference (mmHg) | Nominal 95% CI | Unweighted Cohen's d | Magnitude |
+|---|---:|---|---:|---|
+| Age: 50+ minus 20-49 | 12.223 | [11.229, 13.217] | 0.752 | Medium |
+| Diabetes: Yes minus No | 6.273 | [4.340, 8.205] | 0.299 | Small |
+| Former minus Never | 3.823 | [2.245, 5.402] | 0.171 | Very small |
+| Current minus Never | 3.236 | [1.660, 4.812] | 0.184 | Very small |
+| Current minus Former | -0.588 | [-2.530, 1.355] | 0.013 | Very small |
 
-| Measure | Application |
-|---|---|
-| Raw mean difference | Unweighted and survey-weighted comparisons in mmHg |
-| Cohen's d | Standardized unweighted two-group mean differences |
-| Eta squared | Overall effect magnitude from classical one-way ANOVA |
-| Omega squared | Bias-reduced effect magnitude from classical one-way ANOVA |
+The largest observed difference is associated with age group.
 
-The analysis includes the previously defined
-age-group, diabetes-status, and smoking-status
-comparisons.
+Smoking-status comparisons demonstrate that statistically significant
+differences may have very small standardized effect sizes.
 
-Survey-weighted raw mean differences are prioritized
-for population-oriented interpretation.
+Classical one-way ANOVA produced the following overall effect sizes:
 
-Standardized unweighted measures and classical ANOVA
-effect sizes are included as descriptive and
-educational benchmarks.
+| Measure | Estimate |
+|---|---:|
+| Eta squared | 0.007248 |
+| Omega squared | 0.006891 |
 
-Classical ANOVA effect size formulas will not be
-applied directly to the survey-weighted Wald F-test.
+Smoking status accounts for approximately 0.725% of the observed
+unweighted SBP variation according to eta squared.
 
-Effect sizes are interpreted alongside confidence
-intervals, p-values, and the original measurement units.
+These measures are not derived from the survey-weighted Wald F-test.
 
-Statistical significance is not interpreted as
-evidence of clinical importance or causation.
+Confidence intervals are reported for raw mean differences.
+Standardized and omnibus effect sizes are reported as point estimates.
 
-#### Preliminary Pairwise Effect Size Results
+Conventional effect size categories are descriptive guidelines,
+not thresholds of clinical importance.
+
+The observed associations are unadjusted and do not establish causality.
+
+#### Numerical Outputs
+
+- `outputs/phase3_effect_size_pairwise.csv`
+- `outputs/phase3_effect_size_anova.csv`
+
+![Effect sizes](figures/phase3_effect_sizes.png)
+
+The effect size analysis is automatically executed as part of
+the main Phase 3 pipeline.
+
+All eight dedicated effect size tests passed successfully.
+
+#### Detailed Pairwise Effect Size Results
 
 | Comparison | Unweighted Difference (mmHg) | Survey-Weighted Difference (mmHg) | Cohen's d | Magnitude |
 |---|---:|---:|---:|---|
@@ -1070,13 +1096,17 @@ All 97 existing automated tests continue to pass.
 
 Numerical result export, visualization, pipeline
 integration, dedicated effect size testing, and final
-statistical interpretation remain pending.
+statistical interpretation are complete.
+
+The implementation reuses the hypothesis testing and ANOVA
+results returned by the main pipeline without repeating
+the underlying statistical calculations.
 
 ### Automated Testing
 
-The project currently includes 97 automated tests implemented
+The project currently includes 105 automated tests implemented
 using Python's built-in `unittest` framework, consisting of
-63 unit tests and 34 regression tests.
+68 unit tests and 37 regression tests.
 
 | Test module | Unit tests | Regression tests | Total |
 |---|---:|---:|---:|
@@ -1085,7 +1115,9 @@ using Python's built-in `unittest` framework, consisting of
 | Hypothesis testing and Holm correction | 17 | 5 | 22 |
 | Bootstrap inference | 19 | 11 | 30 |
 | ANOVA | 13 | 7 | 20 |
-| **Total** | **63** | **34** | **97** |
+| Effect size analysis | 5 | 3 | 8 |
+| **Total** | **68** | **37** | **105** |
+
 The tests cover:
 
 - Weighted mean calculations.
@@ -1152,6 +1184,13 @@ The tests cover:
 - Pairwise mean differences and Holm-adjusted p-values.
 - Preservation of separate multiple testing families.
 - ANOVA CSV output structure and numerical precision.
+- Cohen's d magnitude, direction, and zero differences.
+- Invalid Cohen's d inputs and magnitude classification boundaries.
+- Eta squared and omega squared against synthetic ANOVA results.
+- Preservation of negative omega squared estimates.
+- NHANES pairwise and classical ANOVA effect size regression checks.
+- Preservation of original comparison results and missing weighted Cohen's d values.
+- Effect size CSV export, p-value precision, and figure generation.
 
 Run all tests from the repository root:
 
@@ -1204,7 +1243,18 @@ unnecessary figure generation and modification of tracked
 project outputs.
 
 All 97 automated tests passed successfully in 3.150 seconds
-during the current verification run.
+during the earlier ANOVA verification run.
+
+Following effect size pipeline integration, all 97 existing
+tests also passed in 3.792 seconds.
+
+The dedicated effect size test suite includes eight tests:
+five unit tests and three NHANES regression tests.
+The tests cover controlled calculations, numerical consistency,
+preservation of existing comparisons, CSV precision, and
+figure generation in a temporary directory.
+
+The expanded suite now comprises 105 automated tests.
 
 Successful automated testing provides evidence of software
 correctness and numerical consistency under the tested
@@ -1249,7 +1299,8 @@ The observational nature of NHANES and potential confounding variables should be
 
 ### Phase 3 Status
 
-Phase 3 is currently under development.
+Phase 3 statistical implementation and documentation are complete.
+Final PDF report preparation and submission packaging remain pending.
 
 - [x] Analytical sample preparation.
 - [x] Parameters and point estimation.
@@ -1293,19 +1344,27 @@ Phase 3 is currently under development.
   - [x] Pipeline integration.
   - [x] Automated testing and numerical validation.
   - [x] Final documentation and interpretation.
-- [ ] Effect size and practical significance.
+- [x] Effect size and practical significance.
   - [x] Statistical design and effect size measure selection.
   - [x] Pairwise effect size implementation.
-  - [ ] Classical ANOVA effect size implementation.
-  - [ ] Result tables and visualization.
-  - [ ] Pipeline integration.
-  - [ ] Automated testing and numerical validation.
-  - [ ] Final documentation and interpretation.
-- [ ] Final Phase 3 report.
+  - [x] Classical ANOVA effect size implementation.
+  - [x] Result tables and visualization.
+  - [x] Pipeline integration.
+  - [x] Automated testing and numerical validation.
+  - [x] Final documentation and interpretation.
+- [ ] Final Phase 3 report and submission packaging.
+
+All planned Phase 3 statistical analyses have been implemented,
+integrated, and validated.
+
+The complete pipeline executes successfully, and all 105 automated
+tests pass.
+
+Final report preparation and submission packaging remain pending.
 
 ### Phase 3 Report
 
-The ongoing statistical analysis, methodological explanations, numerical results, and interpretations are documented in:
+The completed statistical analysis, methodological explanations, numerical results, and interpretations are documented in:
 
 [Phase 3 Draft Report](reports/phase3_draft.md)
 
