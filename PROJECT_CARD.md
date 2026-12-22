@@ -772,7 +772,133 @@ population-oriented interpretation.
 The next Phase 3 task is effect size and
 practical significance assessment.
 
-### 12.9. Software Architecture and Validation
+### 12.9. Effect Size and Practical Significance
+
+#### Research Objective
+
+The objective is to quantify the magnitude of observed
+differences in systolic blood pressure (SBP) and distinguish
+statistical significance from practical importance.
+
+Effect size assessment complements the previously
+implemented hypothesis tests, confidence intervals,
+and analysis of variance.
+
+#### Statistical Design
+
+The analysis uses the established analytical sample
+of 5,588 eligible adult participants.
+
+The outcome variable remains mean systolic blood
+pressure (`SBP_mean`), measured in mmHg.
+
+The existing analytical population, variable definitions,
+survey weights, and group definitions remain unchanged.
+
+#### Pairwise Comparisons
+
+Effect sizes will be evaluated for the following
+previously defined comparisons:
+
+- Age group: 50+ minus 20-49.
+- Diabetes status: Yes minus No.
+- Smoking status: Former minus Never.
+- Smoking status: Current minus Never.
+- Smoking status: Current minus Former.
+
+All predefined comparisons will be reported,
+regardless of their statistical significance.
+
+#### Selected Effect Size Measures
+
+| Measure | Scope | Interpretation |
+|---|---|---|
+| Raw mean difference | Unweighted and survey-weighted comparisons | Difference in mean SBP measured in mmHg |
+| Cohen's d | Unweighted two-group comparisons | Standardized mean difference |
+| Eta squared | Classical one-way ANOVA | Proportion of observed total variation associated with group differences |
+| Omega squared | Classical one-way ANOVA | Bias-reduced estimate of the overall effect magnitude |
+
+#### Survey-Weighted Analysis
+
+Survey-weighted raw mean differences are prioritized
+for population-oriented interpretation.
+
+Their confidence intervals and statistical decisions
+will be obtained from the existing survey-weighted
+comparison methods.
+
+Unweighted Cohen's d, eta squared, and omega squared
+are included as educational and descriptive benchmarks.
+
+Classical ANOVA effect size formulas will not be
+applied directly to the survey-weighted Wald F-test.
+
+The classical sums-of-squares decomposition and the
+survey-weighted Wald covariance formulation represent
+different statistical constructions.
+
+#### Practical Significance
+
+Effect magnitudes will be interpreted alongside
+confidence intervals, p-values, and the original
+measurement units.
+
+Conventional Cohen's d thresholds may be used as
+descriptive reference points, but they will not be
+treated as definitive thresholds of clinical importance.
+
+Statistical significance does not independently
+establish practical or clinical importance.
+
+The analyses remain unadjusted and observational.
+
+The reported effect sizes describe statistical
+associations and should not be interpreted as causal
+effects.
+
+#### Software Design
+
+The effect size analysis will be implemented in:
+
+`src/phase3/effect_size.py`
+
+The implementation will reuse existing group comparison,
+survey estimation, hypothesis testing, and ANOVA utilities.
+
+Previously implemented statistical estimators will
+not be duplicated unnecessarily.
+
+Dedicated unit and regression tests will be implemented in:
+
+`tests/test_effect_size.py`
+
+No additional software dependencies are planned.
+
+#### Planned Deliverables
+
+- Pairwise effect size summary table.
+- Classical ANOVA effect size summary table.
+- Effect size visualizations.
+- Integration into the main Phase 3 execution pipeline.
+- Automated unit and regression tests.
+- Statistical interpretation and practical significance assessment.
+
+#### Implementation Plan
+
+- [x] Statistical design and effect size measure selection.
+- [ ] Pairwise effect size implementation.
+- [ ] Classical ANOVA effect size implementation.
+- [ ] Numerical result export and visualization.
+- [ ] Phase 3 pipeline integration.
+- [ ] Automated testing and numerical validation.
+- [ ] Final statistical interpretation and documentation.
+
+**Status:** Statistical design completed.
+
+Effect size implementation, numerical reporting,
+visualization, testing, and interpretation remain pending.
+
+### 12.10. Software Architecture and Validation
 
 Phase 3 follows a modular implementation to improve
 readability, maintainability, testability, and reproducibility.
@@ -1014,7 +1140,7 @@ It does not independently establish the validity
 of all statistical assumptions or guarantee nominal
 confidence interval coverage.
 
-### 12.10. Phase 3 Progress
+### 12.11. Phase 3 Progress
 
 - [x] Analytical sample preparation.
 - [x] Parameters and point estimation.
@@ -1035,6 +1161,13 @@ confidence interval coverage.
   - [x] Automated testing and numerical validation.
   - [x] Final documentation and interpretation.
 - [ ] Effect size and practical significance.
+  - [x] Statistical design and effect size measure selection.
+  - [ ] Pairwise effect size implementation.
+  - [ ] Classical ANOVA effect size implementation.
+  - [ ] Result tables and visualization.
+  - [ ] Pipeline integration.
+  - [ ] Automated testing and numerical validation.
+  - [ ] Final documentation and interpretation.
 - [ ] Final Phase 3 report and validation.
 
 **Current status:** All Phase 3 statistical inference

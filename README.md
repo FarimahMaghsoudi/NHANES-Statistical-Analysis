@@ -339,7 +339,7 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
 - Dedicated automated testing and numerical validation
   of ANOVA statistical inference.
 - Final statistical interpretation of omnibus and
-post-hoc pairwise ANOVA results.
+  post-hoc pairwise ANOVA results.
 
 ### Modular Architecture
 
@@ -913,6 +913,51 @@ and final statistical documentation are complete.
 All 20 dedicated ANOVA tests and all 97 project tests
 passed successfully.
 
+### Effect Size and Practical Significance
+
+The effect size analysis aims to quantify the magnitude
+of observed differences in mean systolic blood pressure
+and distinguish statistical significance from practical
+importance.
+
+The analysis complements previously implemented
+two-group comparisons, hypothesis tests, and ANOVA.
+
+#### Planned Effect Size Measures
+
+| Measure | Application |
+|---|---|
+| Raw mean difference | Unweighted and survey-weighted comparisons in mmHg |
+| Cohen's d | Standardized unweighted two-group mean differences |
+| Eta squared | Overall effect magnitude from classical one-way ANOVA |
+| Omega squared | Bias-reduced effect magnitude from classical one-way ANOVA |
+
+The analysis will include the previously defined
+age-group, diabetes-status, and smoking-status
+comparisons.
+
+Survey-weighted raw mean differences will be prioritized
+for population-oriented interpretation.
+
+Standardized unweighted measures and classical ANOVA
+effect sizes will be reported as descriptive and
+educational benchmarks.
+
+Classical ANOVA effect size formulas will not be
+applied directly to the survey-weighted Wald F-test.
+
+Effect sizes will be interpreted alongside confidence
+intervals, p-values, and the original measurement units.
+
+Statistical significance will not be interpreted as
+evidence of clinical importance or causation.
+
+The effect size analysis is currently under development.
+
+The statistical design has been completed, while
+implementation, numerical reporting, visualization,
+and automated validation remain pending.
+
 ### Automated Testing
 
 The project currently includes 97 automated tests implemented
@@ -1135,6 +1180,13 @@ Phase 3 is currently under development.
   - [x] Automated testing and numerical validation.
   - [x] Final documentation and interpretation.
 - [ ] Effect size and practical significance.
+  - [x] Statistical design and effect size measure selection.
+  - [ ] Pairwise effect size implementation.
+  - [ ] Classical ANOVA effect size implementation.
+  - [ ] Result tables and visualization.
+  - [ ] Pipeline integration.
+  - [ ] Automated testing and numerical validation.
+  - [ ] Final documentation and interpretation.
 - [ ] Final Phase 3 report.
 
 ### Phase 3 Report
