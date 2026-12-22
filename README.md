@@ -339,8 +339,8 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
 - Dedicated automated testing and numerical validation
   of ANOVA statistical inference.
 - Final statistical interpretation of omnibus and
-  post-hoc pairwise ANOVA results.
-  
+post-hoc pairwise ANOVA results.
+
 ### Modular Architecture
 
 The Phase 3 implementation follows a modular architecture to improve readability, maintainability, reproducibility, and testability.
