@@ -9,6 +9,7 @@ from phase3.group_comparisons import run_group_comparisons
 from phase3.hypothesis_testing import run_hypothesis_tests
 from phase3.bootstrap import run_bootstrap_analysis
 from phase3.anova import run_anova
+from phase3.effect_size import run_effect_size_analysis
 
 
 def main():
@@ -26,11 +27,17 @@ def main():
 
     run_group_comparisons(sample)
 
-    run_hypothesis_tests(sample)
+    hypothesis_results = run_hypothesis_tests(sample)
 
     run_bootstrap_analysis(sample)
 
-    run_anova(sample)
+    anova_tables = run_anova(sample)
+
+    run_effect_size_analysis(
+        sample,
+        hypothesis_results,
+        anova_tables,
+    )
 
 
 if __name__ == "__main__":

@@ -3,6 +3,13 @@
 import numpy as np
 import pandas as pd
 
+import matplotlib.pyplot as plt
+
+from .config import (
+    OUTPUT_DIR,
+    FIGURES_DIR,
+    create_output_directories,
+)
 
 def cohens_d(reference, comparison):
     """Calculate Cohen's d using the pooled sample standard deviation."""
@@ -188,3 +195,202 @@ def calculate_anova_effect_sizes(classical_table):
         "Eta_Squared": float(eta_squared),
         "Omega_Squared": float(omega_squared),
     }
+
+def plot_effect_sizes(pairwise):
+    """Visualize raw and standardized effect sizes."""
+
+    weighted = pairwise.loc[
+        pairwise["Method"].eq("Survey weighted Taylor")
+    ]
+
+    unweighted = pairwise.loc[
+        pairwise["Method"].eq("Unweighted IID Welch")
+    ]
+
+    fig, axes = plt.subplots(
+        1, 2,
+        figsize=(14, 6),
+    )
+
+    # Survey-weighted mean differences and confidence intervals
+    ax = axes[0]
+
+    positions = np.arange(len(weighted))
+    estimates = weighted["Estimate"].to_numpy()
+
+    ax.hlines(
+        positions,
+        weighted["CI_Lower"],
+        weighted["CI_Upper"],
+        color="steelblue",
+        linewidth=2,
+    )
+
+    ax.scatter(
+        estimates,
+        positions,
+        color="steelblue",
+        zorder=3,
+    )
+
+    labels = (
+        weighted["Group_Variable"]
+        + ": "
+        + weighted["Comparison_Group"]
+        + " minus "
+        + weighted["Reference_Group"]
+    )
+
+    ax.set_yticks(positions, labels)
+    ax.axvline(0, color="black", linestyle="--")
+    ax.set_xlabel("Mean SBP difference (mmHg)")
+    ax.set_title("Survey-weighted differences\nNominal 95% CIs")
+    ax.invert_yaxis()
+    ax.grid(axis="x", alpha=0.2)
+
+    # Unweighted standardized effect sizes
+    ax = axes[1]
+
+    positions = np.arange(len(unweighted))
+    effects = unweighted["Cohens_d"].to_numpy()
+
+    ax.barh(
+        positions,
+        effects,
+        color="slategray",
+    )
+
+    labels = (
+        unweighted["Group_Variable"]
+        + ": "
+        + unweighted["Comparison_Group"]
+        + " minus "
+        + unweighted["Reference_Group"]
+    )
+
+    ax.set_yticks(positions, labels)
+    ax.axvline(0, color="black")
+
+    for position, effect in zip(positions, effects):
+        ax.annotate(
+            f"{effect:.3f}",
+            (effect, position),
+            xytext=(4 if effect >= 0 else -4, 0),
+            textcoords="offset points",
+            ha="left" if effect >= 0 else "right",
+            va="center",
+        )
+
+    ax.margins(x=0.18)
+    ax.set_xlabel("Cohen's d")
+    ax.set_title("Unweighted standardized effects")
+    ax.invert_yaxis()
+    ax.grid(axis="x", alpha=0.2)
+
+    fig.suptitle(
+        "Effect Sizes of Systolic Blood Pressure Differences",
+        fontsize=15,
+        fontweight="bold",
+    )
+
+    fig.tight_layout()
+
+    output_path = FIGURES_DIR / "phase3_effect_sizes.png"
+
+    fig.savefig(
+        output_path,
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close(fig)
+
+    return output_path
+
+
+def run_effect_size_analysis(sample, hypothesis_results, anova_tables):
+    """Calculate, export, and visualize Phase 3 effect sizes."""
+
+    create_output_directories()
+
+    comparison_results = pd.concat(
+        [
+            hypothesis_results,
+            anova_tables["pairwise"],
+        ],
+        ignore_index=True,
+    )
+
+    pairwise = calculate_pairwise_effect_sizes(
+        sample,
+        comparison_results,
+    )
+
+    anova_effects = calculate_anova_effect_sizes(
+        anova_tables["classical_table"],
+    )
+
+    anova_summary = pd.DataFrame([{
+        "Group_Variable": "Smoking_Status",
+        "Method": "Classical One-Way ANOVA",
+        **anova_effects,
+    }])
+
+    pairwise_path = OUTPUT_DIR / "phase3_effect_size_pairwise.csv"
+    anova_path = OUTPUT_DIR / "phase3_effect_size_anova.csv"
+
+    pairwise.to_csv(
+        pairwise_path,
+        index=False,
+        float_format="%.15g",
+    )
+
+    anova_summary.to_csv(
+        anova_path,
+        index=False,
+        float_format="%.15g",
+    )
+
+    figure_path = plot_effect_sizes(pairwise)
+
+    print("\n" + "=" * 50)
+    print("PHASE 3.9 - EFFECT SIZE AND PRACTICAL SIGNIFICANCE")
+    print("=" * 50)
+
+    columns = [
+        "Hypothesis",
+        "Method",
+        "Estimate",
+        "CI_Lower",
+        "CI_Upper",
+        "P_Value",
+        "Adjusted_P_Value",
+        "Cohens_d",
+        "Effect_Magnitude",
+    ]
+
+    print("\nPAIRWISE EFFECT SIZES\n")
+
+    print(
+        pairwise[columns].to_string(
+            index=False,
+            float_format=lambda x: f"{x:.8g}",
+        )
+    )
+
+    print("\nCLASSICAL ANOVA EFFECT SIZES\n")
+
+    print(
+        anova_summary.to_string(
+            index=False,
+            float_format=lambda x: f"{x:.8g}",
+        )
+    )
+
+    print(f"\nResults saved to: {pairwise_path}")
+    print(f"Results saved to: {anova_path}")
+    print(f"Figure saved to: {figure_path}")
+
+    print("\nPhase 3.9 analysis completed successfully.")
+
+    return pairwise, anova_summary
