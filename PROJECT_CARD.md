@@ -754,17 +754,23 @@ statistical outputs and figures.
 - [x] Numerical result export and visualization.
 - [x] Phase 3 pipeline integration.
 - [x] Automated testing and numerical validation.
-- [ ] Final statistical interpretation and documentation.
+- [x] Final statistical interpretation and documentation.
 
-**Status:** The ANOVA implementation, statistical reporting,
+**Status:** Completed.
+
+The ANOVA implementation, statistical reporting,
 visualization, pipeline integration, automated testing,
-and numerical validation are complete.
+numerical validation, and final statistical interpretation
+are complete.
 
 All 20 dedicated ANOVA tests and all 97 project tests
 passed successfully.
 
-Final statistical interpretation and documentation
-remain pending.
+Survey-weighted inference is prioritized for
+population-oriented interpretation.
+
+The next Phase 3 task is effect size and
+practical significance assessment.
 
 ### 12.9. Software Architecture and Validation
 
@@ -1018,7 +1024,7 @@ confidence interval coverage.
 - [x] Hypothesis testing.
 - [x] P-value interpretation and multiple testing correction.
 - [x] Bootstrap confidence intervals.
-- [ ] Analysis of variance across smoking status groups.
+- [x] Analysis of variance across smoking status groups.
   - [x] Statistical design and hypothesis definition.
   - [x] Group descriptive statistics and assumption assessment.
   - [x] Classical and Welch one-way ANOVA.
@@ -1027,31 +1033,31 @@ confidence interval coverage.
   - [x] Result tables and visualization.
   - [x] Pipeline integration.
   - [x] Automated testing and numerical validation.
-  - [ ] Final documentation and interpretation.
+  - [x] Final documentation and interpretation.
 - [ ] Effect size and practical significance.
 - [ ] Final Phase 3 report and validation.
 
-**Current status:** Bootstrap confidence interval analysis
-is complete.
+**Current status:** All Phase 3 statistical inference
+tasks through analysis of variance have been completed.
 
-Classical ANOVA, Welch ANOVA, the survey-weighted Wald
-F-test, post-hoc pairwise comparisons with Holm-Bonferroni
-correction, numerical reporting, visualization, and
-pipeline integration have been implemented.
+The ANOVA analysis includes classical and Welch ANOVA,
+survey-weighted Wald inference, post-hoc pairwise
+comparisons, Holm-Bonferroni correction, numerical
+reporting, visualization, and automated validation.
 
-The complete Phase 3 pipeline has been executed successfully.
-
-Dedicated ANOVA unit and regression tests have also
-been implemented successfully.
+The complete implemented Phase 3 pipeline has been
+executed successfully.
 
 All 97 automated tests passed, including 20 dedicated
-tests for ANOVA statistical inference.
+ANOVA tests.
 
-The next development step is the final statistical
-interpretation and documentation of the ANOVA results.
+The statistical interpretation and documentation
+of ANOVA have been finalized.
 
-Effect size assessment and final Phase 3 validation
-remain pending.
+The next development stage focuses on effect size
+and practical significance assessment.
+
+Final Phase 3 reporting and validation remain pending.
 
 ## 13. Current Project Status
 
@@ -1065,48 +1071,33 @@ remain pending.
 
 ### Current Development Stage
 
-Phase 3 — Task 3.8: Analysis of Variance.
+Phase 3 — Task 3.9: Effect Size and Practical Significance.
 
-The statistical design, descriptive group comparisons,
-assumption assessment, classical ANOVA, Welch ANOVA,
-survey-weighted Wald F-test, and post-hoc pairwise
-comparisons have been implemented and numerically
-validated.
+All preceding Phase 3 statistical inference tasks,
+including bootstrap confidence intervals and one-way
+ANOVA across smoking status groups, have been completed.
 
-Survey-weighted inference is prioritized for
-population-oriented statistical interpretation.
+Classical and Welch ANOVA, survey-weighted Wald inference,
+post-hoc pairwise comparisons, and Holm-Bonferroni
+multiple testing correction have been implemented
+and numerically validated.
 
-Holm-Bonferroni correction is applied separately
-to the unweighted and survey-weighted smoking-status
-comparison families.
-
-Numerical result export and visualization have been
-implemented successfully.
-
-The ANOVA module has been integrated into the main
-Phase 3 execution pipeline.
-
-The complete pipeline has been executed successfully,
-preserving previously tracked statistical outputs
-and figures.
-
-The dedicated ANOVA test suite has been implemented
-and successfully executed.
+The ANOVA result reporting, visualization, pipeline
+integration, automated testing, and final statistical
+documentation are complete.
 
 The project currently contains 97 passing automated
 tests, consisting of 63 unit tests and 34 regression
 tests.
 
-The dedicated ANOVA test suite includes 13 unit tests
-and 7 regression tests.
+The subsequent analysis will focus on quantifying
+the magnitude and practical interpretation of
+observed statistical differences.
 
-The current development stage focuses on the final
-statistical interpretation and documentation of the
-ANOVA results.
+The analysis will distinguish statistical significance
+from effect magnitude and practical importance.
 
-Effect size and practical significance assessment
-will be conducted after the finalization of the
-ANOVA task.
+Effect size assessment has not yet been implemented.
 
 The ongoing Phase 3 analysis is documented in:
 

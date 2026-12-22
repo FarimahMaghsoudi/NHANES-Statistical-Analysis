@@ -336,7 +336,11 @@ The analysis focuses on systolic blood pressure (SBP) among adults aged 20 years
   post-hoc pairwise comparisons.
 - Integration of ANOVA into the main Phase 3 execution
   pipeline and successful end-to-end execution.
-
+- Dedicated automated testing and numerical validation
+  of ANOVA statistical inference.
+- Final statistical interpretation of omnibus and
+  post-hoc pairwise ANOVA results.
+  
 ### Modular Architecture
 
 The Phase 3 implementation follows a modular architecture to improve readability, maintainability, reproducibility, and testability.
@@ -874,6 +878,41 @@ All 20 ANOVA tests and all 97 existing project tests
 passed, providing evidence of numerical consistency
 and preservation of established statistical results.
 
+#### ANOVA Status
+
+The ANOVA analysis is complete.
+
+Classical ANOVA, Welch ANOVA, and the survey-weighted
+Wald F-test provide statistical evidence against equality
+of mean SBP across smoking status groups.
+
+Following Holm-Bonferroni correction, both unweighted
+and survey-weighted analyses identify statistically
+significant differences between former and never smokers
+and between current and never smokers.
+
+Neither approach provides sufficient evidence of a
+mean SBP difference between current and former smokers.
+
+Survey-weighted inference is prioritized for
+population-oriented interpretation.
+
+The comparisons are unadjusted and should not be
+interpreted as causal effects of smoking status.
+
+Statistical significance does not independently
+establish practical or clinical importance.
+
+Effect size and practical significance assessment
+will be conducted in the subsequent Phase 3 task.
+
+The ANOVA implementation, statistical reporting,
+visualization, pipeline integration, automated testing,
+and final statistical documentation are complete.
+
+All 20 dedicated ANOVA tests and all 97 project tests
+passed successfully.
+
 ### Automated Testing
 
 The project currently includes 97 automated tests implemented
@@ -1085,7 +1124,7 @@ Phase 3 is currently under development.
   - [x] Pipeline integration.
   - [x] Automated testing and numerical validation.
   - [x] Final documentation and interpretation.
-- [ ] Analysis of variance.
+- [x] Analysis of variance.
   - [x] Statistical design and hypothesis definition.
   - [x] Group descriptive statistics and assumption assessment.
   - [x] Classical and Welch one-way ANOVA.
@@ -1094,7 +1133,7 @@ Phase 3 is currently under development.
   - [x] Result tables and visualization.
   - [x] Pipeline integration.
   - [x] Automated testing and numerical validation.
-  - [ ] Final documentation and interpretation.
+  - [x] Final documentation and interpretation.
 - [ ] Effect size and practical significance.
 - [ ] Final Phase 3 report.
 
