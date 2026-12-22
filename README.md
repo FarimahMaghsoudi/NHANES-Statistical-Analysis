@@ -365,6 +365,7 @@ Statistical estimation, input validation, data preparation, reporting, and visua
 | `tests/test_bootstrap.py` | Unit and regression tests for bootstrap estimation, confidence intervals, survey design preservation, reproducibility, input validation, and CSV export precision |
 | `src/phase3/anova.py` | Smoking-group descriptive statistics, assumption assessment, classical and Welch ANOVA, survey-weighted Wald F-test, Taylor covariance estimation, post-hoc pairwise comparisons, Holm correction, result reporting, and visualization |
 | `tests/test_anova.py` | Unit and regression tests for classical and Welch ANOVA, survey-weighted Wald inference, Taylor covariance estimation, post-hoc comparisons, Holm correction, and CSV export |
+| `src/phase3/effect_size.py` | Pairwise effect size estimation and descriptive Cohen's d classification |
 
 ### Analytical Sample
 
@@ -923,7 +924,7 @@ importance.
 The analysis complements previously implemented
 two-group comparisons, hypothesis tests, and ANOVA.
 
-#### Planned Effect Size Measures
+#### Selected Effect Size Measures
 
 | Measure | Application |
 |---|---|
@@ -932,31 +933,106 @@ two-group comparisons, hypothesis tests, and ANOVA.
 | Eta squared | Overall effect magnitude from classical one-way ANOVA |
 | Omega squared | Bias-reduced effect magnitude from classical one-way ANOVA |
 
-The analysis will include the previously defined
+The analysis includes the previously defined
 age-group, diabetes-status, and smoking-status
 comparisons.
 
-Survey-weighted raw mean differences will be prioritized
+Survey-weighted raw mean differences are prioritized
 for population-oriented interpretation.
 
 Standardized unweighted measures and classical ANOVA
-effect sizes will be reported as descriptive and
+effect sizes are included as descriptive and
 educational benchmarks.
 
 Classical ANOVA effect size formulas will not be
 applied directly to the survey-weighted Wald F-test.
 
-Effect sizes will be interpreted alongside confidence
+Effect sizes are interpreted alongside confidence
 intervals, p-values, and the original measurement units.
 
-Statistical significance will not be interpreted as
+Statistical significance is not interpreted as
 evidence of clinical importance or causation.
 
-The effect size analysis is currently under development.
+#### Preliminary Pairwise Effect Size Results
 
-The statistical design has been completed, while
-implementation, numerical reporting, visualization,
-and automated validation remain pending.
+| Comparison | Unweighted Difference (mmHg) | Survey-Weighted Difference (mmHg) | Cohen's d | Magnitude |
+|---|---:|---:|---:|---|
+| 50+ minus 20-49 | 12.665775 | 12.222917 | 0.752230 | Medium |
+| Diabetes: Yes minus No | 5.327326 | 6.272576 | 0.298625 | Small |
+| Former minus Never | 3.013296 | 3.823469 | 0.170950 | Very small |
+| Current minus Never | 3.253052 | 3.235837 | 0.183784 | Very small |
+| Current minus Former | 0.239756 | -0.587632 | 0.012833 | Very small |
+
+Cohen's d is calculated exclusively for the unweighted
+comparisons.
+
+Survey-weighted raw mean differences remain the primary
+population-oriented effect magnitude estimates.
+
+Among the examined comparisons, the age-group
+comparison has the largest unweighted standardized
+effect size.
+
+The diabetes-status comparison has a small
+standardized effect size.
+
+The smoking-status comparisons involving never smokers
+are statistically significant after Holm correction,
+although their unweighted standardized effect sizes
+are very small.
+
+The current-versus-former smoking comparison has
+an unweighted standardized effect size close to zero.
+
+These results illustrate the distinction between
+statistical significance and effect magnitude.
+
+Conventional Cohen's d categories are used as
+descriptive reference points and are not treated
+as definitive thresholds of clinical importance.
+
+#### Implementation and Preliminary Validation
+
+Pairwise effect size calculations have been implemented
+in `src/phase3/effect_size.py`.
+
+The implementation includes:
+
+- Cohen's d calculation using pooled sample variance.
+- Descriptive effect magnitude classification.
+- Validation of invalid statistical inputs.
+- Verification of analytical group counts.
+- Reuse of previously calculated pairwise comparisons.
+- Preservation of original statistical results.
+
+The analysis produces 10 comparison results,
+consisting of five unweighted and five survey-weighted
+comparisons.
+
+Cohen's d is calculated for the five unweighted
+comparisons.
+
+The corresponding standardized effect size fields
+remain missing for survey-weighted comparisons.
+
+Previously calculated mean differences, confidence
+intervals, p-values, and multiple testing results
+are preserved without modification.
+
+Preliminary numerical checks were completed
+successfully.
+
+All 97 existing automated tests continue to pass.
+
+#### Implementation Status
+
+The statistical design and pairwise effect size
+implementation are complete.
+
+Classical ANOVA effect size estimation, numerical
+reporting, visualization, pipeline integration,
+dedicated automated testing, and final statistical
+interpretation remain pending.
 
 ### Automated Testing
 
@@ -1181,7 +1257,7 @@ Phase 3 is currently under development.
   - [x] Final documentation and interpretation.
 - [ ] Effect size and practical significance.
   - [x] Statistical design and effect size measure selection.
-  - [ ] Pairwise effect size implementation.
+  - [x] Pairwise effect size implementation.
   - [ ] Classical ANOVA effect size implementation.
   - [ ] Result tables and visualization.
   - [ ] Pipeline integration.

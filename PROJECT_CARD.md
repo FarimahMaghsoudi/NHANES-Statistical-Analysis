@@ -883,20 +883,45 @@ No additional software dependencies are planned.
 - Automated unit and regression tests.
 - Statistical interpretation and practical significance assessment.
 
+#### Preliminary Pairwise Effect Size Results
+
+| Comparison | Cohen's d | Magnitude |
+|---|---:|---|
+| 50+ minus 20-49 | 0.752230 | Medium |
+| Diabetes: Yes minus No | 0.298625 | Small |
+| Former minus Never | 0.170950 | Very small |
+| Current minus Never | 0.183784 | Very small |
+| Current minus Former | 0.012833 | Very small |
+
+The standardized effect sizes are calculated from
+unweighted group observations.
+
+Survey-weighted raw mean differences remain the primary
+population-oriented measure of effect magnitude.
+
+Preliminary validation confirmed the preservation of
+all previously calculated pairwise statistical results.
+
+All 97 existing automated tests continue to pass.
+
 #### Implementation Plan
 
 - [x] Statistical design and effect size measure selection.
-- [ ] Pairwise effect size implementation.
+- [x] Pairwise effect size implementation.
 - [ ] Classical ANOVA effect size implementation.
 - [ ] Numerical result export and visualization.
 - [ ] Phase 3 pipeline integration.
 - [ ] Automated testing and numerical validation.
 - [ ] Final statistical interpretation and documentation.
 
-**Status:** Statistical design completed.
+**Status:** Statistical design and pairwise effect size
+implementation are complete.
 
-Effect size implementation, numerical reporting,
-visualization, testing, and interpretation remain pending.
+Preliminary numerical validation passed successfully.
+
+Classical ANOVA effect sizes, result reporting,
+visualization, pipeline integration, dedicated
+automated testing, and final interpretation remain pending.
 
 ### 12.10. Software Architecture and Validation
 
@@ -1162,7 +1187,7 @@ confidence interval coverage.
   - [x] Final documentation and interpretation.
 - [ ] Effect size and practical significance.
   - [x] Statistical design and effect size measure selection.
-  - [ ] Pairwise effect size implementation.
+  - [x] Pairwise effect size implementation.
   - [ ] Classical ANOVA effect size implementation.
   - [ ] Result tables and visualization.
   - [ ] Pipeline integration.
@@ -1230,7 +1255,11 @@ observed statistical differences.
 The analysis will distinguish statistical significance
 from effect magnitude and practical importance.
 
-Effect size assessment has not yet been implemented.
+Pairwise effect size estimation has been implemented
+and preliminarily validated.
+
+The next development step is classical ANOVA effect
+size estimation using eta squared and omega squared.
 
 The ongoing Phase 3 analysis is documented in:
 
